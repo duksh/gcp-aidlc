@@ -3,7 +3,8 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { isBuilt, RUNTIME } from "../scripts/build.ts";
+import { EDITORS, isBuilt } from "../scripts/build.ts";
+import { parse } from "../scripts/install.ts";
 import { git, listFiles, run } from "../scripts/lib.ts";
 
 const ROOT = resolve(import.meta.dir, "..");
@@ -107,4 +108,31 @@ test("provisioning shows the Terraform plan and asks before it creates anything"
   expect(ask).toBeGreaterThan(plan);
   expect(apply).toBeGreaterThan(ask);
   expect(step).not.toContain("{{");
+}, MINUTES);
+
+for (const [editor, { product, folders }] of Object.entries(EDITORS)) {
+  test(`the ${product} edition installs, passes the health check and brings the Google Cloud agent`, () => {
+    const path = project(`edition-${editor}`, { "AGENTS.md": "# My project\n" });
+    installInto(path, "--for", editor);
+    expect(readFileSync(join(path, "AGENTS.md"), "utf-8")).toStartWith("# My project\n");
+    expect(run(path, ["bun", `${folders[0]}/tools/aidlc.ts`, "doctor"])).toContain("0 problems");
+    const files = folders.flatMap((folder) => listFiles(join(path, folder)));
+    expect(files).toContain("agents/aidlc-gcp-platform-agent.md");
+    expect(files).toContain("knowledge/aidlc-gcp-platform-agent/gke-patterns.md");
+    expect(files.filter((file) => file.includes("aws-platform"))).toEqual([]);
+  }, 2 * MINUTES);
+}
+
+test("two editors can share a project unless they need the same folder", () => {
+  expect(parse(["p", "--for", "claude,codex"]).editors).toEqual(["claude", "codex"]);
+  expect(() => parse(["p", "--for", "copilot,opencode"])).toThrow("both need the .aidlc/ folder");
+  expect(() => parse(["p", "--for", "kiro"])).toThrow('There is no edition for "kiro"');
+  const path = project("pair");
+  installInto(path, "--for", "claude,codex");
+  expect(run(path, ["bun", ".claude/tools/aidlc.ts", "doctor"])).toContain("0 problems");
+  expect(run(path, ["bun", ".codex/tools/aidlc.ts", "doctor"])).toContain("0 problems");
+}, 2 * MINUTES);
+
+test("--with-mcp says so when it cannot reach an editor", () => {
+  expect(installInto(project("codex-mcp"), "--for", "codex", "--with-mcp")).toContain("does not reach Codex");
 }, MINUTES);

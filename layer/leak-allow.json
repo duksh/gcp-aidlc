@@ -4,22 +4,22 @@
     "reason": "Engine code. Its AWS words are the model-provider setup for Amazon Bedrock, patterns that hide AWS keys in logs, and comments. None of it is guidance about what to build."
   },
   {
-    "file": ".claude/tools/data/aidlc-projection.json",
+    "file": "**/tools/data/aidlc-projection.json",
     "text": "\"aws-mcp\"",
     "reason": "Names an MCP server of the AWS edition, so that installing over that edition can remove it."
   },
   {
-    "file": ".claude/tools/data/aidlc-projection.json",
+    "file": "**/tools/data/aidlc-projection.json",
     "text": "\"aws-pricing\"",
     "reason": "Names an MCP server of the AWS edition, so that installing over that edition can remove it."
   },
   {
-    "file": ".claude/tools/data/aidlc-projection.json",
+    "file": "**/tools/data/aidlc-projection.json",
     "text": "\"aws-iac\"",
     "reason": "Names an MCP server of the AWS edition, so that installing over that edition can remove it."
   },
   {
-    "file": ".claude/tools/data/aidlc-projection.json",
+    "file": "**/tools/data/aidlc-projection.json",
     "text": "\"aws-serverless\"",
     "reason": "Names an MCP server of the AWS edition, so that installing over that edition can remove it."
   },
@@ -39,11 +39,11 @@
     "reason": "Links to the original's issues."
   },
   {
-    "file": ".claude/tools/data/model-rates.json",
+    "file": "**/tools/data/model-rates.json",
     "reason": "Prices of the AI models, used for the cost shown in the status line."
   },
   {
-    "file": ".claude/knowledge/aidlc-developer-agent/code-analysis-guide.md",
+    "file": "**/knowledge/aidlc-developer-agent/code-analysis-guide.md",
     "text": "`cdk.json` | Existing AWS serverless or CDK code",
     "reason": "Recognises an AWS codebase that someone is moving to Google Cloud."
   }

@@ -7,7 +7,7 @@
       "core/knowledge/aidlc-gcp-platform-agent/terraform-best-practices.md"
     ]
   ],
-  "textIn": ["core", "harness/claude"],
+  "textIn": ["core", "harness/claude", "harness/codex", "harness/copilot", "harness/cursor", "harness/opencode"],
   "text": [
     ["aws-platform", "gcp-platform"],
     ["AWS Platform Agent", "GCP Platform Agent"],
