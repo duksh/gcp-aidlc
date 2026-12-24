@@ -1,4 +1,5 @@
-# Builds the edition from the pinned original and installs it into test projects.
+# Builds the editions from the pinned original, installs them into test projects, then publishes site/
+# to https://duksh.github.io/gcp-aidlc/. When a test fails, the published page stays as it was.
 name: CI
 on:
   push:
@@ -13,9 +14,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
       - run: bun run build
       - run: bun run test
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  publish-page:
+    if: github.ref == 'refs/heads/main'
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-DLC for Google Cloud: AI plans it, you approve it</title>
+<meta name="description" content="Free, open source workflow that makes your AI coding assistant plan, design and build on Google Cloud with Terraform, and ask you before it creates anything.">
+<link rel="canonical" href="https://duksh.github.io/gcp-aidlc/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#F4F7F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1513" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://duksh.github.io/gcp-aidlc/">
+<meta property="og:title" content="Your AI plans the cloud. You approve it before it’s built.">
+<meta property="og:description" content="AI-DLC for Google Cloud: a free workflow for Antigravity, Claude Code, Codex, GitHub Copilot, Cursor and opencode.">
+<meta property="og:image" content="https://duksh.github.io/gcp-aidlc/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Terraform plan that ends with the question: apply this plan, or stop?">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"AI-DLC for Google Cloud","description":"A workflow that makes AI coding assistants plan, design and build on Google Cloud with Terraform, and ask before creating resources.","url":"https://duksh.github.io/gcp-aidlc/","codeRepository":"https://github.com/duksh/gcp-aidlc","license":"https://spdx.org/licenses/MIT-0.html","isBasedOn":"https://github.com/awslabs/aidlc-workflows"}
+</script>
+<style>
+  @font-face { font-family: Plex; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Plex; src: url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: PlexMono; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: PlexMono; src: url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  :root {
+    color-scheme: light dark;
+    --bg: #F4F7F5; --surface: #FFFFFF; --ink: #13211C; --muted: #4C5F57; --line: #CBD6D0;
+    --primary: #0A6349; --primary-hover: #074B37; --on-primary: #FFFFFF; --gate: #9A4B00;
+    --sans: Plex, system-ui, sans-serif; --mono: PlexMono, ui-monospace, monospace;
+    --t-hero: clamp(2.25rem, 5vw, 3.75rem); --t-h2: clamp(1.625rem, 3vw, 2.25rem); --t-h3: 1.25rem;
+    --t-lead: 1.25rem; --t-body: 1.0625rem; --t-small: 0.9375rem;
+    --gap-section: 64px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0E1513; --surface: #16201D; --ink: #E8F0EC; --muted: #A3B5AD; --line: #2C3A35;
+      --primary: #5FD3A8; --primary-hover: #86E2C0; --on-primary: #0B1F18; --gate: #F2B04C;
+    }
+  }
+  @media (min-width: 900px) { :root { --gap-section: 96px; } }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 16px; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--t-body)/1.6 var(--sans); }
+  .wrap { max-width: 1168px; margin: 0 auto; padding: 0 24px; }
+  h1, h2, h3 { font-weight: 600; margin: 0; text-wrap: balance; }
+  h1 { font-size: var(--t-hero); line-height: 1.05; letter-spacing: -0.02em; }
+  h2 { font-size: var(--t-h2); line-height: 1.15; letter-spacing: -0.01em; }
+  h3 { font-size: var(--t-h3); line-height: 1.3; }
+  p { margin: 0; max-width: 68ch; }
+  a { color: var(--primary); text-underline-offset: 3px; }
+  a:hover { color: var(--primary-hover); }
+  code, pre { font-family: var(--mono); font-size: var(--t-small); line-height: 1.5; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+  section { padding-top: var(--gap-section); }
+  .muted { color: var(--muted); }
+  .small { font-size: var(--t-small); line-height: 1.5; }
+  .intro { margin-top: 16px; color: var(--muted); }
+  .skip { position: absolute; left: 24px; top: -64px; background: var(--ink); color: var(--bg); padding: 12px 16px; z-index: 1; }
+  .skip:focus { top: 12px; color: var(--bg); }
+
+  header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-top: 12px; padding-bottom: 12px; }
+  .name { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; color: var(--ink); text-decoration: none; }
+  .name svg { width: 28px; height: 28px; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 0; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+
+  .hero { padding-top: 40px; }
+  .hero .wrap { display: grid; gap: 48px; }
+  .lead { margin-top: 24px; font-size: var(--t-lead); line-height: 1.5; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin: 32px 0 24px; }
+  .button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 4px; background: var(--primary); color: var(--on-primary); font-weight: 600; text-decoration: none; }
+  .button:hover { background: var(--primary-hover); color: var(--on-primary); }
+  .quiet { display: inline-flex; align-items: center; min-height: 48px; }
+  @media (min-width: 960px) {
+    .hero { padding-top: 72px; }
+    .hero .wrap { grid-template-columns: 1.02fr 1fr; align-items: center; gap: 64px; }
+  }
+
+  figure { margin: 0; min-width: 0; }
+  figcaption { margin-top: 12px; }
+  .plan { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; font-family: var(--mono); font-size: var(--t-small); line-height: 1.5; }
+  .plan > * { padding: 16px 20px; max-width: none; }
+  @media (max-width: 479px) { .plan { font-size: 0.8125rem; } .plan > * { padding: 16px; } }
+  .plan .ask { border-bottom: 1px solid var(--line); color: var(--muted); }
+  .plan ul { list-style: none; margin: 0; overflow-wrap: anywhere; }
+  .plan ul li { padding-left: 2ch; text-indent: -2ch; }
+  .plan ul li::before { content: "+ "; color: var(--primary); font-weight: 600; }
+  .plan .sum { padding-top: 0; }
+  .gate { border-left: 6px solid var(--gate); }
+  .plan .gate { border-top: 1px solid var(--line); }
+  .gate-label { color: var(--gate); font-weight: 600; }
+  .plan ol { margin: 8px 0 0; padding-left: 3ch; }
+
+  .phases { list-style: none; margin: 40px 0 0; padding: 0; display: grid; }
+  .phases > li { position: relative; padding: 0 0 24px; }
+  .phases p { margin-top: 8px; }
+  .phases .count { color: var(--muted); }
+  .phases .gate { margin-top: 16px; padding-left: 12px; font-size: var(--t-small); }
+  @media (min-width: 900px) {
+    .phases { grid-template-columns: repeat(4, 1fr); border-top: 3px solid var(--ink); }
+    .phases > li { display: flex; flex-direction: column; padding: 24px 24px 24px 0; }
+    .phases > li + li { padding-left: 24px; }
+    .phases .gate { position: absolute; right: 0; top: -14px; margin: 0; padding: 0; height: 25px; }
+    .phases .gate-label { position: absolute; right: 12px; top: -20px; white-space: nowrap; }
+    .phases { margin-top: 72px; }
+  }
+
+  .table { overflow-x: auto; margin-top: 32px; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  caption { text-align: left; }
+  th, td { padding: 14px 24px 14px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+  thead th { font-size: var(--t-small); color: var(--muted); border-color: var(--ink); }
+  th { font-weight: 600; }
+  .steps { white-space: nowrap; }
+  .meter { display: inline-block; width: 132px; height: 12px; margin-right: 12px; background:
+    linear-gradient(var(--primary) 0 0) 0 / calc(var(--n) * 4px) 100% no-repeat, var(--line);
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 4px); mask: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 4px); }
+  @media (max-width: 719px) {
+    .stack thead { position: absolute; clip-path: inset(50%); }
+    .stack, .stack tbody, .stack tr, .stack th, .stack td { display: block; }
+    .stack tr { padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .stack th, .stack td { padding: 2px 0; border: 0; overflow-wrap: anywhere; }
+    [data-cloud]::before { content: attr(data-cloud) ": "; color: var(--muted); }
+  }
+
+  .guides { margin: 40px 0 0; }
+  .guides > div { display: grid; gap: 8px; padding: 24px 0; border-top: 1px solid var(--line); }
+  .guides dt { font-size: var(--t-h3); font-weight: 600; line-height: 1.3; }
+  .guides dd { margin: 0; max-width: 68ch; }
+  @media (min-width: 900px) { .guides > div { grid-template-columns: 1fr 2fr; gap: 48px; } }
+
+  .install { display: grid; gap: 40px; }
+  .install > * { min-width: 0; }
+  fieldset { margin: 32px 0 0; padding: 0; border: 0; }
+  legend { padding: 0; font-weight: 600; margin-bottom: 8px; }
+  fieldset label { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-left: 3px solid var(--line); cursor: pointer; }
+  fieldset label:hover { background: var(--surface); }
+  fieldset label:has(:checked) { border-color: var(--primary); background: var(--surface); font-weight: 600; }
+  input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+  .todo { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .todo > li { counter-increment: s; padding-bottom: 32px; }
+  .todo h3::before { content: counter(s) ". "; }
+  .todo p { margin-top: 8px; }
+  .cmd { position: relative; margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+  .cmd pre { margin: 0; padding: 14px 96px 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .copy { position: absolute; top: 4px; right: 4px; min-width: 76px; min-height: 44px; border: 0; border-radius: 4px; background: transparent; color: var(--primary); font: 600 var(--t-small)/1 var(--sans); cursor: pointer; }
+  .copy:hover { background: var(--bg); }
+  .for { margin-top: 12px; }
+  .for .cmd { margin-top: 4px; }
+  @supports selector(:has(*)) {
+    .for { display: none; }
+    .for-name { display: none; }
+    .install:has([value="antigravity"]:checked) [data-for="antigravity"],
+    .install:has([value="claude"]:checked) [data-for="claude"],
+    .install:has([value="codex"]:checked) [data-for="codex"],
+    .install:has([value="copilot"]:checked) [data-for="copilot"],
+    .install:has([value="cursor"]:checked) [data-for="cursor"],
+    .install:has([value="opencode"]:checked) [data-for="opencode"] { display: block; }
+  }
+  @media (min-width: 900px) { .install { grid-template-columns: 1fr 2fr; gap: 48px; } }
+
+  .answers { margin-top: 32px; border-bottom: 1px solid var(--line); }
+  details { border-top: 1px solid var(--line); }
+  summary { padding: 16px 0; font-weight: 600; font-size: var(--t-h3); line-height: 1.3; cursor: pointer; }
+  summary::marker { color: var(--muted); }
+  details p { padding-bottom: 16px; }
+
+  .close { margin-top: var(--gap-section); padding: 64px 0; border-top: 1px solid var(--line); background: var(--surface); }
+  .close .actions { margin-bottom: 0; }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--line); }
+  footer p + p { margin-top: 8px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap">
+    <a class="name" href="#main"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#0A6349"/><path d="M7 16h6M19 16h6" stroke="#fff" stroke-width="3"/><path d="M16 6v20" stroke="#F2B04C" stroke-width="4"/></svg>AI-DLC for Google Cloud</a>
+    <nav aria-label="Main"><a href="#how">How it works</a><a href="#guides">Guides</a><a href="#install">Install</a><a href="https://github.com/duksh/gcp-aidlc">GitHub</a></nav>
+  </div>
+</header>
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Your AI plans the cloud. You approve it before it’s built.</h1>
+        <p class="lead">AI-DLC gives your coding assistant a way of working: understand the idea, design it, write the Terraform, test it, deploy it. It stops for your approval along the way.</p>
+        <div class="actions"><a class="button" href="#install">Install it free</a><a class="quiet" href="https://github.com/duksh/gcp-aidlc">View on GitHub</a></div>
+        <p class="small muted">Open source. For Google Antigravity, Claude Code, Codex, GitHub Copilot, Cursor and opencode.</p>
+      </div>
+      <figure>
+        <div class="plan">
+          <p class="ask">/aidlc infra Create a Cloud SQL database for staging</p>
+          <ul>
+            <li>google_sql_database_instance.db</li>
+            <li>google_sql_database.app</li>
+            <li>google_sql_user.app</li>
+          </ul>
+          <p class="sum">Plan: 3 to add, 0 to change, 0 to destroy.<br>Costs money while idle: the database instance.</p>
+          <div class="gate"><span class="gate-label">You approve</span><br>Apply this plan, or stop?<ol><li>Apply this plan</li><li>Stop</li></ol></div>
+        </div>
+        <figcaption class="small muted">An example of what you see before anything is created.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h">From an idea to a running system, with you at the gates</h2>
+      <p class="intro">Think of building a house. You agree the drawings before anyone pours concrete. Here, each phase leaves documents you can read, question and change.</p>
+      <ol class="phases">
+        <li><h3>Ideation</h3><p>Is it worth doing? What is in, and what is out?</p><p class="count small">7 steps</p><div class="gate"><span class="gate-label">You approve</span></div></li>
+        <li><h3>Inception</h3><p>What exactly will it do? Requirements, user stories, a delivery plan.</p><p class="count small">9 steps</p><div class="gate"><span class="gate-label">You approve</span></div></li>
+        <li><h3>Construction</h3><p>Architecture, Terraform, code and tests.</p><p class="count small">7 steps</p><div class="gate"><span class="gate-label">You approve</span></div></li>
+        <li><h3>Operation</h3><p>Deploy, watch it run, learn from it.</p><p class="count small">7 steps</p><div class="gate"><span class="gate-label">You approve</span></div></li>
+      </ol>
+      <h3 style="margin-top:48px">Small job? Take a shorter path</h3>
+      <p class="intro" style="margin-top:8px">Three setup steps run by themselves, which makes 33 in all. You rarely need every one.</p>
+      <div class="table">
+        <table class="stack">
+          <thead><tr><th scope="col">You want to</th><th scope="col">Type</th><th scope="col">It runs</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Infrastructure only</th><td><code>/aidlc infra Create a GKE Autopilot cluster for staging</code></td><td class="steps"><span class="meter" style="--n:15" aria-hidden="true"></span> 15 of 33 steps</td></tr>
+          <tr><th scope="row">Try an idea quickly</th><td><code>/aidlc poc Load a CSV from Cloud Storage into BigQuery</code></td><td class="steps"><span class="meter" style="--n:8" aria-hidden="true"></span> 8 of 33 steps</td></tr>
+          <tr><th scope="row">A small, simple change</th><td><code>/aidlc express Add a health check page</code></td><td class="steps"><span class="meter" style="--n:10" aria-hidden="true"></span> 10 of 33 steps</td></tr>
+          <tr><th scope="row">A new application, start to finish</th><td><code>/aidlc feature Build a URL shortener on Cloud Run</code></td><td class="steps"><span class="meter" style="--n:33" aria-hidden="true"></span> 33 of 33 steps</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="guides" aria-labelledby="guides-h">
+    <div class="wrap">
+      <h2 id="guides-h">It works from Google Cloud guides, not guesses</h2>
+      <p class="intro">A Google Cloud architect agent leads the infrastructure steps and reads these guides first. They are plain text, so you can read and edit them too.</p>
+      <dl class="guides">
+        <div><dt>GKE</dt><dd>Starts with a useful question: do you need Kubernetes, or would Cloud Run do? Then Autopilot or Standard, private nodes, upgrades, scaling and first checks when a Pod fails.</dd></div>
+        <div><dt>FinOps</dt><dd>Labels from day one, billing data in BigQuery, budgets, right-sizing, committed use discounts and a monthly checklist.</dd></div>
+        <div><dt>Data engineering</dt><dd>Batch or streaming, a Cloud Storage landing zone, BigQuery table design, data quality, and what to do about duplicate or late data.</dd></div>
+        <div><dt>Terraform</dt><dd>Module layout, remote state, least-privilege roles, secrets, tests, and pipelines that sign in without key files.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="install-h">
+    <div class="wrap install">
+      <div>
+        <h2 id="install-h">Install it in your project</h2>
+        <p class="intro">You need <a href="https://git-scm.com/">Git</a> and <a href="https://bun.sh/">Bun</a> 1.4.4 or newer. To deploy, also the <a href="https://cloud.google.com/sdk/docs/install">gcloud CLI</a> and <a href="https://developer.hashicorp.com/terraform/install">Terraform</a>.</p>
+        <fieldset>
+          <legend>Which editor do you use?</legend>
+          <label><input type="radio" name="editor" value="antigravity" checked> Google Antigravity</label>
+          <label><input type="radio" name="editor" value="claude"> Claude Code</label>
+          <label><input type="radio" name="editor" value="codex"> Codex</label>
+          <label><input type="radio" name="editor" value="copilot"> GitHub Copilot</label>
+          <label><input type="radio" name="editor" value="cursor"> Cursor</label>
+          <label><input type="radio" name="editor" value="opencode"> opencode</label>
+        </fieldset>
+      </div>
+      <ol class="todo">
+        <li><h3>Get it and build it</h3><div class="cmd"><pre><code>git clone https://github.com/duksh/gcp-aidlc.git
+cd gcp-aidlc
+bun run build</code></pre><button type="button" class="copy" hidden>Copy</button></div></li>
+        <li><h3>Add it to your project</h3><p>Replace <code>~/my-project</code> with your project’s folder. Your own files are kept.</p>
+            <div class="for" data-for="antigravity"><p class="for-name">Google Antigravity</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for antigravity</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="claude"><p class="for-name">Claude Code</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for claude</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="codex"><p class="for-name">Codex</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for codex</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="copilot"><p class="for-name">GitHub Copilot</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for copilot</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="cursor"><p class="for-name">Cursor</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for cursor</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="opencode"><p class="for-name">opencode</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for opencode</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+        </li>
+        <li><h3>Start small</h3><p>Open your project in your editor and type:</p>
+            <div class="for" data-for="antigravity"><p class="for-name">Google Antigravity</p><div class="cmd"><pre><code>/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="claude"><p class="for-name">Claude Code</p><div class="cmd"><pre><code>/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="codex"><p class="for-name">Codex</p><div class="cmd"><pre><code>$aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="copilot"><p class="for-name">GitHub Copilot</p><div class="cmd"><pre><code>/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="cursor"><p class="for-name">Cursor</p><div class="cmd"><pre><code>/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="opencode"><p class="for-name">opencode</p><div class="cmd"><pre><code>/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+          <p>Answer its questions, read the plan, then decide.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="aws-h">
+    <div class="wrap">
+      <h2 id="aws-h">Coming from AWS?</h2>
+      <p class="intro">These services do similar jobs, but they do not behave the same. <a href="https://github.com/duksh/gcp-aidlc/blob/main/docs/aws-to-gcp.md">Read the full map and the differences that catch people out</a>.</p>
+      <div class="table">
+        <table id="aws" class="stack">
+          <thead><tr><th scope="col">Job</th><th scope="col">AWS</th><th scope="col">Google Cloud</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Run a container</th><td data-cloud="AWS">ECS on Fargate, App Runner</td><td data-cloud="Google Cloud">Cloud Run</td></tr>
+          <tr><th scope="row">Kubernetes</th><td data-cloud="AWS">EKS</td><td data-cloud="Google Cloud">GKE</td></tr>
+          <tr><th scope="row">Object storage</th><td data-cloud="AWS">S3</td><td data-cloud="Google Cloud">Cloud Storage</td></tr>
+          <tr><th scope="row">Data warehouse</th><td data-cloud="AWS">Redshift, Athena</td><td data-cloud="Google Cloud">BigQuery</td></tr>
+          <tr><th scope="row">Publish and subscribe</th><td data-cloud="AWS">SNS with SQS</td><td data-cloud="Google Cloud">Pub/Sub</td></tr>
+          <tr><th scope="row">Infrastructure as code</th><td data-cloud="AWS">CDK, CloudFormation</td><td data-cloud="Google Cloud">Terraform</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-h">
+    <div class="wrap">
+      <h2 id="faq-h">Fair questions</h2>
+      <div class="answers">
+        <details open><summary>Can it spend my money without asking?</summary><p>It is told to show you the Terraform plan and ask before it creates anything. That is an instruction to an AI, not a lock, and AI makes mistakes. Use a test project, sign in with an account that has few permissions, and set a <a href="https://cloud.google.com/billing/docs/how-to/budgets">budget alert</a>. An alert emails you. It does not stop the spending.</p></details>
+        <details><summary>Is it really free?</summary><p>Yes, under the MIT-0 licence: use it, change it, sell what you build. You still pay for your AI assistant and for the Google Cloud resources you create.</p></details>
+        <details><summary>Is it ready for serious work?</summary><p>It is new. Installing it is tested automatically for every editor on this page, but it has not yet been proven on a long list of real projects. Try it on something small first.</p></details>
+        <details><summary>How is it different from the original AI-DLC?</summary><p>The <a href="https://github.com/awslabs/aidlc-workflows">original</a> assumes you build on AWS. This edition keeps its engine and changes the cloud: Google Cloud guides, Terraform, sign-in checks before a deployment, and a question before resources are created.</p></details>
+        <details><summary>Do Google or Amazon support this?</summary><p>No. It is an independent project, not endorsed by either company.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="close">
+    <div class="wrap">
+      <h2>Start with one bucket</h2>
+      <p class="intro">Pick a small job, read the plan, and see if you like working this way.</p>
+      <div class="actions"><a class="button" href="#install">Install it free</a><a class="quiet" href="https://github.com/duksh/gcp-aidlc/issues">Ask a question or report a problem</a></div>
+    </div>
+  </div>
+</main>
+<footer>
+  <div class="wrap small muted">
+    <p>AI-DLC for Google Cloud adapts <a href="https://github.com/awslabs/aidlc-workflows">AI-DLC Workflows</a>. <a href="https://github.com/duksh/gcp-aidlc/blob/main/LICENSE">MIT-0 licence</a>. <a href="https://github.com/duksh/gcp-aidlc/blob/main/docs/how-it-works.md">How it is made</a>.</p>
+    <p>Not made, sponsored or endorsed by Google or Amazon. Google Cloud and AWS are trademarks of their owners.</p>
+  </div>
+</footer>
+<script>
+  for (const button of document.querySelectorAll(".copy")) {
+    if (!navigator.clipboard) break;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.previousElementSibling.textContent);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Not copied";
+      }
+      setTimeout(() => (button.textContent = "Copy"), 2000);
+    });
+  }
+</script>
+</body>
+</html>

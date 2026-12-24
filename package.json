@@ -1,5 +1,5 @@
 {
-  "name": "gcp-aidlc-workflows",
+  "name": "gcp-aidlc",
   "version": "0.1.0",
   "private": true,
   "type": "module",

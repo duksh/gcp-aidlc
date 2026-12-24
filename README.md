@@ -1,5 +1,7 @@
 # AI-DLC for Google Cloud
 
+**[See the web page](https://duksh.github.io/gcp-aidlc/)**
+
 AI-DLC (AI-Driven Development Life Cycle) turns an AI coding assistant into an organised team. You
 describe an idea, and it walks through planning, design, building, deployment and operation, and
 stops for your approval along the way.
@@ -29,8 +31,8 @@ You need [Claude Code](https://code.claude.com/docs), [Git](https://git-scm.com/
 **1. Get this repository and build it.** The first build downloads the original.
 
 ```bash
-git clone https://github.com/duksh/gcp-aidlc-workflows.git
-cd gcp-aidlc-workflows
+git clone https://github.com/duksh/gcp-aidlc.git
+cd gcp-aidlc
 bun run build
 ```
 
@@ -102,6 +104,8 @@ Use an account with few permissions, or
 
 This repository holds only what differs from the original.
 [How it works](docs/how-it-works.md) shows how to edit a guide and how to move to a newer original.
+
+The [web page](site/index.html) follows [DESIGN.md](DESIGN.md). It publishes itself when the tests pass on `main`.
 
 ## Limits
 
