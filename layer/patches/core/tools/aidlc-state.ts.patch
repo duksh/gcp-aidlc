@@ -1,0 +1,67 @@
+diff --git a/core/tools/aidlc-state.ts b/core/tools/aidlc-state.ts
+index a4cd107..f85ed59 100644
+--- a/core/tools/aidlc-state.ts
++++ b/core/tools/aidlc-state.ts
+@@ -154,6 +154,7 @@ import {
+   humanPresenceGuardDisabled,
+   personMayApproveOverUnfinishedReview,
+   humanTurnMintAllowed,
++  HARNESS_SHELL_MANIFEST_REL,
+   hookActivation,
+   hookChildEnv,
+   fenceSwitchSentence,
+@@ -399,6 +400,13 @@ const HARNESS_DOC_DIRS = new Set([
+   ".git",
+ ]);
+ 
++// `.agents` is a harness dir only where Antigravity's engine is installed in
++// it: anywhere else it holds the project's own (or Codex's) skills.
++function isHarnessDocDir(pd: string, entry: string): boolean {
++  return HARNESS_DOC_DIRS.has(entry) ||
++    (entry === ".agents" && existsSync(join(pd, entry, HARNESS_SHELL_MANIFEST_REL)));
++}
++
+ // The review lines sayEditedReview has said in this command, so the second of
+ // gate-start's two admissions does not say them again. At module top for the
+ // same reason as HARNESS_DOC_DIRS.
+@@ -4549,7 +4557,7 @@ function workspaceHasSourceFile(pd: string): boolean {
+     return false;
+   }
+   for (const entry of entries) {
+-    if (HARNESS_DOC_DIRS.has(entry)) continue;
++    if (isHarnessDocDir(pd, entry)) continue;
+     const p = join(pd, entry);
+     let st: ReturnType<typeof statSync>;
+     try {
+@@ -4586,11 +4594,11 @@ function dirHasFile(dir: string): boolean {
+ // "source work" when its FIRST segment is not a harness/doc dir - i.e. it is a
+ // real workspace file (src/..., a root file), not an aidlc/ planning doc or
+ // framework file. Mirrors HARNESS_DOC_DIRS, the same set the FS walk skips.
+-function isNonDocPath(p: string): boolean {
++function isNonDocPath(pd: string, p: string): boolean {
+   const rel = p.trim().replace(/^"|"$/g, ""); // git -z not used; strip any quoting
+   if (rel.length === 0) return false;
+   const firstSeg = rel.split("/")[0];
+-  return !HARNESS_DOC_DIRS.has(firstSeg);
++  return !isHarnessDocDir(pd, firstSeg);
+ }
+ 
+ // Git-aware "did this workspace get real source work?" signal (issue #366
+@@ -4616,7 +4624,7 @@ function gitHasSourceWork(pd: string, outside = false): boolean | null {
+     const candidate = pathPart.includes(" -> ")
+       ? pathPart.split(" -> ")[1]
+       : pathPart;
+-    if (isNonDocPath(candidate)) return true;
++    if (isNonDocPath(pd, candidate)) return true;
+   }
+   // Clean (or doc-only) working tree - check whether the LAST commit added code,
+   // covering the commit-then-approve pattern. HEAD~1 is absent on the very first
+@@ -4624,7 +4632,7 @@ function gitHasSourceWork(pd: string, outside = false): boolean | null {
+   const lastCommit = git(pd, ["diff", "--name-only", "HEAD~1", "HEAD"], outside);
+   if (lastCommit !== null) {
+     for (const line of lastCommit.split("\n")) {
+-      if (isNonDocPath(line)) return true;
++      if (isNonDocPath(pd, line)) return true;
+     }
+     // HEAD~1 resolved and the last commit was doc-only: a definitive "no recent
+     // code" (e.g. a brownfield repo whose src/ predates this session), so return

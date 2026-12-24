@@ -1,0 +1,131 @@
+diff --git a/core/tools/aidlc-utility.ts b/core/tools/aidlc-utility.ts
+index 33639a0..8c89257 100644
+--- a/core/tools/aidlc-utility.ts
++++ b/core/tools/aidlc-utility.ts
+@@ -526,7 +526,6 @@ import {
+   hookExecutionRecoveryText,
+   registrationFault,
+   startedInsideProjectStep,
+-  projectSettingsRepair,
+   hookLiveness,
+   workspaceSourceState,
+   hasRealGitEntry,
+@@ -637,6 +636,7 @@ import {
+   pinNamedHarness,
+   quoteCommandArgument,
+   resolveHarnessPath,
++  projectSettingsRepair,
+   resolveSkillsPath,
+   runtimeHarnessDir,
+   runtimeHarnessName,
+@@ -4293,6 +4293,54 @@ function hostRegistrationFiles(projectDir: string, harnessDir: string, harnessNa
+   return files;
+ }
+ 
++// The Antigravity events AI-DLC wires, and the adapter target each one runs.
++const ANTIGRAVITY_HOOK_TARGETS = [
++  ["PreToolUse", "guards"],
++  ["PostToolUse", "after-tool"],
++  ["PreInvocation", "before-model"],
++  ["Stop", "stop"],
++  ["SessionStart", "session-start"],
++] as const;
++
++// Why this project's .agents/hooks.json leaves AI-DLC unguarded, or null.
++// Antigravity rejects a malformed file whole, skips a group whose `enabled` is
++// false, and lets the tool call go on when no hook answers, so each of these
++// would switch the guards off with no message.
++function antigravityHookProblem(projectDir: string, harnessDir: string): string | null {
++  const isMap = (value: unknown): value is Record<string, unknown> =>
++    typeof value === "object" && value !== null && !Array.isArray(value);
++  const path = join(projectDir, harnessDir, "hooks.json");
++  if (!existsSync(path)) return "the file is missing";
++  let groups: unknown;
++  try {
++    groups = JSON.parse(readFileSync(path, "utf-8"));
++  } catch {
++    return "the file is not valid JSON";
++  }
++  if (!isMap(groups)) return "the file is not a JSON object";
++  const runsTarget = (group: Record<string, unknown>, event: string, target: string): boolean => {
++    const entries = Array.isArray(group[event]) ? group[event].filter(isMap) : [];
++    const everyTool = (entry: Record<string, unknown>): boolean =>
++      entry.matcher === undefined || entry.matcher === "" || entry.matcher === "*" || entry.matcher === ".*";
++    const commands = entries.flatMap((entry) =>
++      Array.isArray(entry.hooks) ? (everyTool(entry) ? entry.hooks.filter(isMap) : []) : [entry]
++    );
++    return commands.some(({ command }) =>
++      typeof command === "string" &&
++      (command.includes("aidlc-antigravity-adapter.ts") || command.includes(trustedCommand("adapter antigravity"))) &&
++      new RegExp(`\\s${target}(?:\\s|$)`).test(command)
++    );
++  };
++  const all = Object.values(groups).filter(isMap);
++  const on = all.filter((group) => group.enabled !== false);
++  const missing = ANTIGRAVITY_HOOK_TARGETS.filter(([event, target]) => !on.some((group) => runsTarget(group, event, target)));
++  if (missing.length === 0) return null;
++  if (missing.every(([event, target]) => all.some((group) => runsTarget(group, event, target)))) {
++    return "their group is turned off (`\"enabled\": false`)";
++  }
++  return `nothing runs them on ${missing.map(([event]) => event).join(", ")}`;
++}
++
+ // The native trust row's fix. A refresh names the harness: in a project already
+ // set up, `config` alone at a terminal can walk the setup choices instead of
+ // refreshing. The harness named is the one config reads the project as (its
+@@ -4628,6 +4676,10 @@ export async function collectDoctorReport(
+         // Copilot has no project command allowlist. Its folder-trust contract
+         // is checked separately below; this row verifies native hook wiring.
+         nativePermission = nativeHooks;
++      } else if (currentHarnessName === "antigravity") {
++        // Antigravity keeps its command permissions in the person's own
++        // settings, never in a project file; this row verifies the hooks.
++        nativePermission = nativeHooks;
+       } else if (currentHarnessName === "opencode") {
+         const configPath = ["opencode.json", "opencode.jsonc"]
+           .map((name) => join(projectDir, name))
+@@ -5142,6 +5194,7 @@ export async function collectDoctorReport(
+       );
+     }
+     if (harness === ".cursor") tsHooks.push("aidlc-cursor-adapter");
++    if (harness === ".agents") tsHooks.push("aidlc-antigravity-adapter");
+     for (const h of tsHooks) {
+       const hookPath = join(projectDir, harness, "hooks", `${h}.ts`);
+       results.push({
+@@ -5326,6 +5379,36 @@ export async function collectDoctorReport(
+       label: "project is in a git repository (Cursor may skip project hooks outside one)",
+       fix: "run `git init` in this project, then fully restart Cursor and trust the folder",
+     });
++  } else if (harness === ".agents") {
++    const wiring = antigravityHookProblem(projectDir, harness);
++    results.push({
++      pass: wiring === null,
++      label: wiring === null
++        ? "hooks.json runs AI-DLC's guards on every tool call"
++        : `hooks.json does not run AI-DLC's hooks: ${wiring}`,
++      // Never a copy of the shipped file over it: the team's groups are in it too.
++      fix: wiring?.includes("JSON")
++        ? "correct .agents/hooks.json, then run doctor again"
++        : projectSettingsRepair("antigravity", true),
++    });
++    for (const [file, what] of [
++      ["rules/aidlc.md", "standing method rule (always_on read instruction)"],
++      ["rules/aidlc-ideation-phase.md", "Ideation phase rule (model_decision read instruction)"],
++      ["rules/aidlc-inception-phase.md", "Inception phase rule (model_decision read instruction)"],
++      ["rules/aidlc-construction-phase.md", "Construction phase rule (model_decision read instruction)"],
++      ["rules/aidlc-operation-phase.md", "Operation phase rule (model_decision read instruction)"],
++    ] as const) {
++      results.push({
++        pass: existsSync(join(projectDir, harness, file)),
++        label: `${file} present (${what})`,
++        fix: projectedFileRepair("antigravity", `.agents/${file}`),
++      });
++    }
++    // Where Antigravity records trust is not documented, so doctor cannot read it.
++    results.push({
++      pass: true,
++      label: "Antigravity runs these hooks only in a folder you trust: choose Trust when it asks",
++    });
+   } else if (harness === ".aidlc") {
+     // opencode: the wiring config is the project-root opencode.json/jsonc
+     // (permissions + the method-include instructions glob) plus the /aidlc

@@ -1,0 +1,13 @@
+diff --git a/core/aidlc-common/stages/inception/reverse-engineering.md b/core/aidlc-common/stages/inception/reverse-engineering.md
+index e281f15..2c963c8 100644
+--- a/core/aidlc-common/stages/inception/reverse-engineering.md
++++ b/core/aidlc-common/stages/inception/reverse-engineering.md
+@@ -254,7 +254,7 @@ not to scan or document it:
+ - the harness directories `.claude/`, `.kiro/`, `.codex/`, `.cursor/`,
+   `.opencode/`, and `.aidlc/`, and the `aidlc/` workspace;
+ - the agents, hooks, and skills AI-DLC writes under `.github/` (Copilot) and
+-  `.agents/` (Codex): the `aidlc`-named ones, and every skill whose `SKILL.md`
++  `.agents/` (Codex, and Antigravity's whole engine): the `aidlc`-named ones, and every skill whose `SKILL.md`
+   frontmatter says `generated-by: aidlc-runner-gen` (stage runners, plugin
+   stages included);
+ - the root files AI-DLC writes whole: the whole-file root integrations the

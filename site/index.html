@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://duksh.github.io/gcp-aidlc/">
 <meta property="og:title" content="Your AI plans the cloud. You approve it before it’s built.">
-<meta property="og:description" content="AI-DLC for Google Cloud: a free workflow for Antigravity, Claude Code, Codex, GitHub Copilot, Cursor and opencode.">
+<meta property="og:description" content="AI-DLC for Google Cloud: a free workflow for Antigravity, Claude Code, Codex, GitHub Copilot, Cursor (Grok Build) and opencode.">
 <meta property="og:image" content="https://duksh.github.io/gcp-aidlc/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -202,7 +202,7 @@
         <h1>Your AI plans the cloud. You approve it before it’s built.</h1>
         <p class="lead">AI-DLC (AI-Driven Development Life Cycle) gives your coding assistant a way of working: understand the idea, design it, write the Terraform files that describe your cloud, test it, deploy it. It normally asks for your approval after each step.</p>
         <div class="actions"><a class="button" href="#install">Install it free</a><a class="quiet" href="https://github.com/duksh/gcp-aidlc">View on GitHub</a></div>
-        <p class="small muted">Open source. For Google Antigravity, Claude Code, Codex, GitHub Copilot, Cursor and opencode.</p>
+        <p class="small muted">Open source. For Google Antigravity, Claude Code, Codex, GitHub Copilot, Cursor (now Grok Build) and opencode.</p>
       </div>
       <figure>
         <div class="plan">
@@ -271,7 +271,7 @@
           <label><input type="radio" name="editor" value="claude"> Claude Code</label>
           <label><input type="radio" name="editor" value="codex"> Codex</label>
           <label><input type="radio" name="editor" value="copilot"> GitHub Copilot</label>
-          <label><input type="radio" name="editor" value="cursor"> Cursor</label>
+          <label><input type="radio" name="editor" value="cursor"> Cursor (Grok Build)</label>
           <label><input type="radio" name="editor" value="opencode"> opencode</label>
         </fieldset>
       </div>
@@ -280,11 +280,11 @@
 cd gcp-aidlc
 bun run build</code></pre><button type="button" class="copy" hidden>Copy</button></div></li>
         <li><h3>Add it to your project</h3><p>Replace <code>~/my-project</code> with your project’s folder. It must be a Git repository: if it isn’t, run <code>git init</code> in it first. Your own files are kept.</p>
-            <div class="for" data-for="antigravity"><p class="for-name">Google Antigravity</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for antigravity</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="antigravity"><p class="for-name">Google Antigravity</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for antigravity</code></pre><button type="button" class="copy" hidden>Copy</button></div><p class="small muted">Antigravity support is new. Our automatic tests pass, but nobody has checked it in a real session yet, so try it on a test project first.</p></div>
             <div class="for" data-for="claude"><p class="for-name">Claude Code</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for claude</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
             <div class="for" data-for="codex"><p class="for-name">Codex</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for codex</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
             <div class="for" data-for="copilot"><p class="for-name">GitHub Copilot</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for copilot</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
-            <div class="for" data-for="cursor"><p class="for-name">Cursor</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for cursor</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="cursor"><p class="for-name">Cursor (Grok Build)</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for cursor</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
             <div class="for" data-for="opencode"><p class="for-name">opencode</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for opencode</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
         </li>
         <li><h3>Start small</h3><p>Open your project in your editor. <strong>Say yes when it asks to trust the folder or its hooks</strong>, because approvals don’t work without this. <a href="https://github.com/duksh/gcp-aidlc/blob/main/docs/editors.md">See the exact step for your editor</a>. Then type:</p>
@@ -292,7 +292,7 @@ bun run build</code></pre><button type="button" class="copy" hidden>Copy</button
             <div class="for" data-for="claude"><p class="for-name">Claude Code</p><div class="cmd"><pre><code>/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
             <div class="for" data-for="codex"><p class="for-name">Codex</p><div class="cmd"><pre><code>$aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
             <div class="for" data-for="copilot"><p class="for-name">GitHub Copilot</p><div class="cmd"><pre><code>/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
-            <div class="for" data-for="cursor"><p class="for-name">Cursor</p><div class="cmd"><pre><code>/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
+            <div class="for" data-for="cursor"><p class="for-name">Cursor (Grok Build)</p><div class="cmd"><pre><code>/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
             <div class="for" data-for="opencode"><p class="for-name">opencode</p><div class="cmd"><pre><code>/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
           <p>Answer its questions, read the plan, then decide.</p>
         </li>

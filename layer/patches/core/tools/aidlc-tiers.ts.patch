@@ -1,0 +1,53 @@
+diff --git a/core/tools/aidlc-tiers.ts b/core/tools/aidlc-tiers.ts
+index f6f771c..85364ef 100644
+--- a/core/tools/aidlc-tiers.ts
++++ b/core/tools/aidlc-tiers.ts
+@@ -114,6 +114,10 @@ export type TierProjection = {
+    *  accounts reject every named model), so a pinned id would hard-fail
+    *  installs on lower plans; agents inherit the session model instead. */
+   cursor: { model: string | null };
++  /** Google Antigravity agent .md frontmatter takes a class of model, not an
++   *  id, and which classes a sign-in offers is the person's, so agents inherit
++   *  the session model; the type makes a model leak structurally impossible. */
++  antigravity: { model: null };
+ };
+ 
+ export type Harness = keyof TierProjection;
+@@ -130,6 +134,7 @@ export const TIER_PROJECTIONS: Record<Tier, TierProjection> = {
+     opencode: { model: null, variant: null },
+     copilot: { model: null },
+     cursor: { model: null },
++    antigravity: { model: null },
+   },
+   balanced: {
+     // Effort pinned to medium. Balanced is the reviewer tier - both
+@@ -140,6 +145,7 @@ export const TIER_PROJECTIONS: Record<Tier, TierProjection> = {
+     claude: { model: "sonnet", effort: "medium" },
+     codex: { model: null, effort: "medium" },
+     cursor: { model: null },
++    antigravity: { model: null },
+     kiro: { model: null },
+     opencode: { model: null, variant: "medium" },
+     copilot: { model: null },
+@@ -154,6 +160,7 @@ export const TIER_PROJECTIONS: Record<Tier, TierProjection> = {
+     opencode: { model: null, variant: null },
+     copilot: { model: null },
+     cursor: { model: null },
++    antigravity: { model: null },
+   },
+ };
+ 
+@@ -286,3 +293,13 @@ export function kiroModelDefaults(
+   }
+   return out;
+ }
++
++// A harness whose agent files take only their own keys (Antigravity) carries
++// AI-DLC's keys as YAML comments, `# aidlc: display_name: Developer Agent`.
++export const HARNESS_HIDDEN_KEY_PREFIX = "# aidlc: ";
++const HARNESS_HIDDEN_KEY = new RegExp(`^${HARNESS_HIDDEN_KEY_PREFIX}`, "gm");
++
++/** A frontmatter block with those keys readable again. */
++export function openHiddenKeys(frontmatter: string | undefined): string | undefined {
++  return frontmatter?.replace(HARNESS_HIDDEN_KEY, "");
++}

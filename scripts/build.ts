@@ -11,12 +11,14 @@ export const RUNTIME = join(ROOT, "build", "runtime");
 /**
  * The editors we build for, under the original's own names. `folders` are the project folders AI-DLC
  * fills, the engine's first: two editors that share one cannot be set up in the same project.
- * `mcp` says whether the engine's --mcp option reaches this editor.
+ * `mcp` says whether the engine's --mcp option reaches this editor. `sharesOnlyWith` names the only
+ * editors that can be in the same project: Copilot needs an AGENTS.md of its own.
  */
-export const EDITORS: Record<string, { product: string; folders: string[]; mcp?: boolean }> = {
+export const EDITORS: Record<string, { product: string; folders: string[]; mcp?: boolean; sharesOnlyWith?: string[] }> = {
+  antigravity: { product: "Google Antigravity", folders: [".agents"], mcp: true },
   claude: { product: "Claude Code", folders: [".claude"], mcp: true },
   codex: { product: "Codex", folders: [".codex", ".agents"] },
-  copilot: { product: "GitHub Copilot", folders: [".aidlc", ".github"] },
+  copilot: { product: "GitHub Copilot", folders: [".aidlc", ".github"], sharesOnlyWith: ["claude"] },
   cursor: { product: "Cursor", folders: [".cursor"] },
   opencode: { product: "opencode", folders: [".aidlc", ".opencode"] },
 };

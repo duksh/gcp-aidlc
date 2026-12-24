@@ -1,0 +1,14 @@
+diff --git a/core/tools/aidlc-gitignore.ts b/core/tools/aidlc-gitignore.ts
+index 4c4b980..2eac31f 100644
+--- a/core/tools/aidlc-gitignore.ts
++++ b/core/tools/aidlc-gitignore.ts
+@@ -170,7 +170,8 @@ export function untrackedSetupLine(
+       if (!named.includes(shown)) named.push(shown);
+     }
+   }
+-  named.push(...[...roots].filter(([path, key]) => listed.includes(path) && own(key)).map(([path]) => path));
++  named.push(...[...roots].filter(([path, key]) => listed.includes(path) && own(key)).map(([path]) => path)
++    .filter((path) => !named.some((shown) => shown === path || (shown.endsWith("/") && path.startsWith(shown)))));
+   if (named.length === 0) return null;
+   const list = named.length === 1 ? named[0] : `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}`;
+   return `git does not track AI-DLC's setup for ${descriptor.productName} in this project yet: ${list}. ` +

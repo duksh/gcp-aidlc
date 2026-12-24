@@ -1,0 +1,33 @@
+diff --git a/core/tools/aidlc-distribution.ts b/core/tools/aidlc-distribution.ts
+index 38ae166..76045c2 100644
+--- a/core/tools/aidlc-distribution.ts
++++ b/core/tools/aidlc-distribution.ts
+@@ -472,10 +472,10 @@ export function validateProjectionDescriptor(
+     throw new Error(`${root}: projection descriptor lists are invalid`);
+   }
+   const declared = new Set<string>();
+-  const declare = (safe: string): void => {
++  const declare = (safe: string, inside?: string): void => {
+     if (declared.has(safe)) throw new Error(`${root}: duplicate projected path ${safe}`);
+     const overlap = [...declared].find((prior) =>
+-      safe.startsWith(`${prior}/`) || prior.startsWith(`${safe}/`)
++      prior !== inside && (safe.startsWith(`${prior}/`) || prior.startsWith(`${safe}/`))
+     );
+     if (overlap) {
+       throw new Error(`${root}: overlapping projected paths ${overlap} and ${safe}`);
+@@ -543,7 +543,14 @@ export function validateProjectionDescriptor(
+     ) {
+       throw new Error(`${root}: ${safe} has an invalid shared mode`);
+     }
+-    declare(safe);
++    // A settings file a copy starts without may sit in the harness folder
++    // (Antigravity's mcp_config.json): the release never holds it there, so the
++    // managed files and the merge never both plan it.
++    const inHarness = copyStartsWithout(integration) && safe.startsWith(`${stamp.harnessDir}/`);
++    if (inHarness && existsSync(join(root, safe)) && !options.allowMissingRootIntegrations) {
++      throw new Error(`${root}: overlapping projected paths ${stamp.harnessDir} and ${safe}`);
++    }
++    declare(safe, inHarness ? stamp.harnessDir : undefined);
+     assertProjectionPathHasNoSymlinks(root, safe);
+     // Checked even when the file and its copy are absent: the marker names the copy.
+     if (integration.policy !== "managed-block" && integration.marker !== undefined) {

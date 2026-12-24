@@ -1,0 +1,111 @@
+diff --git a/scripts/package.ts b/scripts/package.ts
+index 6bb08ff..0de2d7b 100644
+--- a/scripts/package.ts
++++ b/scripts/package.ts
+@@ -84,6 +84,7 @@ import {
+   readEnvCap,
+   readMemoryCap,
+   type Tier,
++  HARNESS_HIDDEN_KEY_PREFIX,
+ } from "../core/tools/aidlc-tiers.ts";
+ import {
+   agentTiersFromAuthoredDirectory,
+@@ -332,6 +333,7 @@ function projectTierFrontmatter(
+     // interpreted as a replacement pattern.
+     s = s.replace(m[0], () => `---\n${newFm}\n---\n`);
+   }
++  if (harness === "antigravity") s = projectAntigravityAgent(s, srcPath);
+   const effective = resolveModelPolicy(
+     null,
+     modelAgentName(srcPath),
+@@ -344,6 +346,37 @@ function projectTierFrontmatter(
+   });
+ }
+ 
++// The two personas a stage's review is dispatched to.
++const ANTIGRAVITY_REVIEWERS = new Set([
++  "aidlc-architecture-reviewer-agent",
++  "aidlc-product-lead-agent",
++]);
++
++// Antigravity's agent files take the keys its docs list and say nothing of any
++// other, so AI-DLC's own keys go in as YAML comments the engine's reader opens
++// (frontmatterBlock). Every persona is a subagent only, never one the person
++// picks as the main agent. A reviewer reads, searches and writes its review
++// file; it has no shell and no MCP servers, so it cannot run an approval, and no
++// ask_question. `tools` lists built-in tools only: MCP has a key of its own.
++function projectAntigravityAgent(s: string, srcPath: string): string {
++  const m = s.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
++  if (!m) throw new Error(`${srcPath}: agent .md has no closed frontmatter block.`);
++  const native = new Set(["name", "description", "tier"]);
++  let key = "";
++  const kept: string[] = [];
++  const hidden: string[] = [];
++  for (const line of m[1].split(/\r?\n/)) {
++    key = /^([A-Za-z_][\w-]*):/.exec(line)?.[1] ?? key;
++    if (native.has(key)) kept.push(line);
++    else hidden.push(`${HARNESS_HIDDEN_KEY_PREFIX}${line}`);
++  }
++  const tools = ANTIGRAVITY_REVIEWERS.has(basename(srcPath, ".md"))
++    ? ["tools:", ...["read_file", "list_dir", "find_by_name", "grep_search", "write_file", "send_message"].map((tool) => `  - ${tool}`), "inheritMcp: false"]
++    : [];
++  const fm = [...kept, "mainAgent: false", "subagent: true", ...tools, ...hidden];
++  return s.replace(m[0], () => `---\n${fm.join("\n")}\n---\n`);
++}
++
+ // Project the `"model"` field of an authored Kiro agent .json from the tier
+ // table. The JSONs stay hand-written (tools, resources, sandbox settings) but
+ // the model dial is projection-owned: the authored files carry NO "model"
+@@ -436,12 +469,12 @@ function transform(
+     s = substituteToken(s, harnessDir, invoke, letters);
+     s = applyRulesRename(s, harnessDir, rulesRename);
+     if (harness) s = projectTierFrontmatter(s, srcPath, harness);
+-    // Cursor, opencode, and Copilot persona bodies read the method by path:
++    // Cursor, opencode, Copilot and Antigravity persona bodies read the method by path:
+     // the engine's git-ignored copy of the active space's memory
+     // (aidlc-includes.ts ACTIVE_MEMORY_DIR), the same path on every install.
+     const posixPath = srcPath.split(sep).join("/");
+     if (
+-      (harness === "cursor" || harness === "opencode" || harness === "copilot") &&
++      (harness === "cursor" || harness === "opencode" || harness === "copilot" || harness === "antigravity") &&
+       posixPath.includes("/agents/") &&
+       posixPath.endsWith("-agent.md")
+     ) {
+@@ -741,6 +774,11 @@ function writeProjectionData(outRoot: string, treeRoot: string, m: HarnessManife
+       const dst = join(treeRoot, "tools", "data", "root-blocks", basename(integration.path));
+       mkdirSync(dirname(dst), { recursive: true });
+       writeFileSync(dst, readFileSync(join(outRoot, integration.path)));
++      // Inside the harness folder the shipped copy is the only one: a file
++      // there would be planned as a managed file and written without consent.
++      if (copyStartsWithout(integration) && integration.path.startsWith(`${m.harnessDir}/`)) {
++        rmSync(join(outRoot, integration.path));
++      }
+       return integration;
+     }
+     if (integration.policy !== "managed-block") return integration;
+@@ -1578,6 +1616,7 @@ function rewriteNativeInvocations(
+     "codex-adapter": true,
+     "cursor-adapter": true,
+     "copilot-adapter": true,
++    "antigravity-adapter": true,
+   };
+   const projectPrefix = String.raw`(?:"?(?:\$\{?CLAUDE_PROJECT_DIR\}?/)?`;
+   const suffix = `"?)`;
+@@ -1589,6 +1628,9 @@ function rewriteNativeInvocations(
+     String.raw`\bbun\s+${projectPrefix}${harnessDir}/hooks/aidlc-([a-z0-9-]+)\.ts${suffix}`,
+     "gi",
+   );
++  // Antigravity runs a project's hooks from .agents, so its wiring names the
++  // adapter from there.
++  const localHookPattern = /\bbun\s+(?:--\S+\s+)*\.\/hooks\/aidlc-antigravity-adapter\.ts/g;
+   const bareToolPattern = new RegExp(
+     String.raw`\bbun\s+aidlc-(${delegateNames})\.ts`,
+     "gi",
+@@ -1649,6 +1691,7 @@ function rewriteNativeInvocations(
+       bareToolPattern,
+       (_match, delegate: string) => trustedCommand(delegate),
+     );
++    if (m.tierFlavor === "antigravity") value = value.replace(localHookPattern, trustedCommand(`adapter ${m.name}`));
+     value = value.replace(hookPattern, (_match, hook: string) => {
+       if (adapterHookNames[hook]) return trustedCommand(`adapter ${m.name}`);
+       if (hook === "statusline") return trustedCommand("statusline");

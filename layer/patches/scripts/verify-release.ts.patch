@@ -1,0 +1,12 @@
+diff --git a/scripts/verify-release.ts b/scripts/verify-release.ts
+index 1c331f8..27de145 100644
+--- a/scripts/verify-release.ts
++++ b/scripts/verify-release.ts
+@@ -19,6 +19,7 @@ import {
+ } from "../core/tools/aidlc-release.ts";
+ 
+ const RELEASE_DISTRIBUTIONS = [
++  "antigravity",
+   "claude",
+   "codex",
+   "copilot",

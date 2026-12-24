@@ -1,0 +1,50 @@
+{
+  "aidlc": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "bun --config=./tools/aidlc-bunfig.toml --no-env-file ./hooks/aidlc-antigravity-adapter.ts session-start",
+        "timeout": 60
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "bun --config=./tools/aidlc-bunfig.toml --no-env-file ./hooks/aidlc-antigravity-adapter.ts before-model",
+        "timeout": 60
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun --config=./tools/aidlc-bunfig.toml --no-env-file ./hooks/aidlc-antigravity-adapter.ts guards || { echo '{\"decision\":\"deny\",\"reason\":\"AI-DLC could not start its safety check, so this step was stopped. Tell the person: Antigravity must be able to run Bun. Install it from https://bun.sh if it is missing, then quit Antigravity fully and open this project again.\"}'; } || echo {\"decision\":\"deny\",\"reason\":\"AI-DLC could not start its safety check, so this step was stopped. Tell the person: Antigravity must be able to run Bun. Install it from https://bun.sh if it is missing, then quit Antigravity fully and open this project again.\"}",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun --config=./tools/aidlc-bunfig.toml --no-env-file ./hooks/aidlc-antigravity-adapter.ts after-tool",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "bun --config=./tools/aidlc-bunfig.toml --no-env-file ./hooks/aidlc-antigravity-adapter.ts stop",
+        "timeout": 60
+      }
+    ]
+  }
+}

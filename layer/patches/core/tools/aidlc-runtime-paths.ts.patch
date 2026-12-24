@@ -1,0 +1,72 @@
+diff --git a/core/tools/aidlc-runtime-paths.ts b/core/tools/aidlc-runtime-paths.ts
+index 314a9bd..4c52989 100644
+--- a/core/tools/aidlc-runtime-paths.ts
++++ b/core/tools/aidlc-runtime-paths.ts
+@@ -299,7 +299,7 @@ export interface ProjectHarness {
+   frameworkVersion?: string;
+ }
+ 
+-const HARNESS_PRECEDENCE = [".claude", ".kiro", ".codex", ".cursor", ".aidlc"] as const;
++const HARNESS_PRECEDENCE = [".claude", ".kiro", ".codex", ".cursor", ".aidlc", ".agents"] as const;
+ 
+ function markerRecord(path: string): Record<string, unknown> {
+   let value: unknown;
+@@ -628,7 +628,10 @@ export function aidlcToolInvocation(
+   qualifiedSource = true,
+ ): string {
+   const invoke = aidlcInvocation();
+-  if (!invoke.startsWith("bun ")) return aidlcDispatcherInvocation(route);
++  // On Antigravity one allow rule covers commands that start with the dispatcher.
++  if (!invoke.startsWith("bun ") || (route !== "workspace-sync" && runtimeHarnessName() === "antigravity")) {
++    return aidlcDispatcherInvocation(route);
++  }
+   const tool = sourceTool ??
+     route.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+   const path = qualifiedSource
+@@ -835,6 +838,17 @@ export function runtimeHarnessDir(projectDir = runtimeProjectDir()): string {
+   return discoverProjectHarnesses(projectDir)[0]?.harnessDir ?? ".claude";
+ }
+ 
++/**
++ * Whether this engine, or the project it works on, is set up for Google
++ * Antigravity. Its docs name no variable that marks the commands its agent
++ * runs, so there a terminal never shows that the person typed a command. Read
++ * from the files, never the environment, which a command line can set.
++ */
++export function setUpForAntigravity(): boolean {
++  return [MODULE_HARNESS_ROOT, join(MODULE_HARNESS_ROOT, "..", ".agents"), join(runtimeProjectDir(), ".agents")]
++    .some((root) => readHarnessName(root) === "antigravity");
++}
++
+ function readHarnessName(root: string): string | null {
+   try {
+     const parsed = JSON.parse(
+@@ -1007,6 +1021,7 @@ export function runtimeHarnessName(
+   if (harnessDir === ".codex") return "codex";
+   if (harnessDir === ".kiro") return "kiro";
+   if (harnessDir === ".cursor") return "cursor";
++  if (harnessDir === ".agents") return "antigravity";
+   return "claude";
+ }
+ 
+@@ -1165,6 +1180,7 @@ export interface DirectiveLimit {
+ // project-editable, so its own productName never reaches the model: the id
+ // only selects one of these fixed names.
+ const HOST_LABELS: Readonly<Record<string, string>> = {
++  antigravity: "Google Antigravity",
+   claude: "Claude Code",
+   codex: "Codex CLI",
+   copilot: "GitHub Copilot",
+@@ -1974,3 +1990,12 @@ export function hardLinkRefusal(subject: string, path: string | null, nlink: num
+     "A hardlink can alias content from elsewhere on the filesystem into this directory; backup and sync " +
+     `clients commonly make them. ${HARDLINK_REMEDY}`;
+ }
++
++/** Doctor's repair for a missing or unreadable project settings file; the hooks-off step names it too. */
++export function projectSettingsRepair(distribution: string, force = false): string {
++  const invoke = aidlcInvocation();
++  const source = invoke === "aidlc"
++    ? ""
++    : ` --from <the runtime/${distribution} root you copied from>`;
++  return `run \`${invoke} config --harness ${typedHarnessName(distribution)}${force ? " --force" : ""}${source}\` to put back AI-DLC's hooks (your own hooks are kept)`;
++}

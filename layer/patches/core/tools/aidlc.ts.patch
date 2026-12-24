@@ -1,0 +1,44 @@
+diff --git a/core/tools/aidlc.ts b/core/tools/aidlc.ts
+index 06b7b0d..cb558f1 100644
+--- a/core/tools/aidlc.ts
++++ b/core/tools/aidlc.ts
+@@ -1324,9 +1324,10 @@ function toolsDir(): string {
+   return dispatcherDir();
+ }
+ 
+-type AdapterHarness = "codex" | "copilot" | "cursor" | "kiro" | "kiro-ide";
++type AdapterHarness = "antigravity" | "codex" | "copilot" | "cursor" | "kiro" | "kiro-ide";
+ 
+ const ADAPTER_HARNESS_LEAF: Record<AdapterHarness, string> = {
++  antigravity: ".agents",
+   codex: ".codex",
+   copilot: ".aidlc",
+   cursor: ".cursor",
+@@ -1339,6 +1340,7 @@ function isAdapterHarness(value: string): value is AdapterHarness {
+ }
+ 
+ function adapterFile(harness: AdapterHarness): string {
++  if (harness === "antigravity") return "aidlc-antigravity-adapter.ts";
+   if (harness === "codex") return "aidlc-codex-adapter.ts";
+   if (harness === "copilot") return "aidlc-copilot-adapter.ts";
+   if (harness === "cursor") return "aidlc-cursor-adapter.ts";
+@@ -4296,8 +4298,8 @@ function machineRootStep(argv: readonly string[]): string {
+ // statusline stand aside there: every tool call goes on as it would with no
+ // AI-DLC, and the person's other work in that folder is never stopped. The
+ // step line is said when the person asks for AI-DLC itself (the engine
+-// routes). Copilot's tool guard gives no decision, so its own permission
+-// rules apply; Cursor's failClosed guard needs an explicit allow.
++// routes). Copilot's and Antigravity's tool guards give no decision, so their
++// own permission rules apply; Cursor's failClosed guard needs an explicit allow.
+ async function standAsideInMachineRoot(argv: readonly string[]): Promise<number> {
+   let action: Action | null = null;
+   try {
+@@ -4308,7 +4310,7 @@ async function standAsideInMachineRoot(argv: readonly string[]): Promise<number>
+   if (
+     action?.type === "adapter" &&
+     ((action.harness === "copilot" && action.target === "guard-tool-call") ||
+-      (action.harness === "cursor" && action.target === "guards"))
++      ((action.harness === "cursor" || action.harness === "antigravity") && action.target === "guards"))
+   ) {
+     // Take the payload the host is still writing, so the answer does not meet
+     // a closed pipe.

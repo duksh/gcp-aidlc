@@ -1,0 +1,124 @@
+diff --git a/core/tools/aidlc-config-diagnostics.ts b/core/tools/aidlc-config-diagnostics.ts
+index 495bc9d..a2bbf1e 100644
+--- a/core/tools/aidlc-config-diagnostics.ts
++++ b/core/tools/aidlc-config-diagnostics.ts
+@@ -121,11 +121,13 @@ export type RuntimeRecord = {
+ // answers use `current`, `amazon-bedrock`, or `other`.
+ export type ProviderKind = "current" | "amazon-bedrock" | "builtin" | "other";
+ 
+-// Kiro CLI and Kiro IDE provide their own model access. AI-DLC has no provider
+-// decision to ask, write, or check for them, even when a legacy answer exists.
+-export type BedrockOrientedHarness = Exclude<ModelHarness, "kiro" | "kiro-ide">;
++// Kiro CLI, Kiro IDE and Google Antigravity provide their own model access.
++// AI-DLC has no provider decision to ask, write, or check for them, even when a
++// legacy answer exists.
++export type BedrockOrientedHarness = Exclude<ModelHarness, "antigravity" | "kiro" | "kiro-ide">;
+ 
+ const HARNESS_OWNED_MODEL_ACCESS: ReadonlySet<ModelHarness> = new Set<ModelHarness>([
++  "antigravity",
+   "kiro",
+   "kiro-ide",
+ ]);
+@@ -595,6 +597,7 @@ export function readConfigDiagnosticRecords(harnessRoot: string): ConfigDiagnost
+   }
+   const distribution = value.distribution;
+   if (
++    distribution !== "antigravity" &&
+     distribution !== "claude" &&
+     distribution !== "codex" &&
+     distribution !== "copilot" &&
+@@ -921,6 +924,14 @@ const HARNESS_CLI: Record<
+     standIn?: (directory: string) => boolean;
+   }
+ > = {
++  // 1.5.30 is the first agy where a hook that answers without a decision
++  // leaves the call to the person's own permission rules; before, it blocked it.
++  antigravity: {
++    command: "agy",
++    required: false,
++    minimumVersion: "1.5.30",
++    install: "Install or upgrade the Antigravity CLI (`agy`) to 1.5.30 or later for terminal use; app-only installs may omit it.",
++  },
+   claude: {
+     command: "claude",
+     required: true,
+@@ -2377,6 +2388,12 @@ const SHIPPED_MCP_SERVERS = [
+   "context7",
+ ] as const;
+ 
++const ANTIGRAVITY_MCP_SERVERS = ["context7", "gcloud", "gcp-observability"] as const;
++
++function shippedMcpServers(harness: ModelHarness): readonly string[] {
++  return harness === "antigravity" ? ANTIGRAVITY_MCP_SERVERS : SHIPPED_MCP_SERVERS;
++}
++
+ export function projectChoiceFiles(
+   projectDir: string,
+   harnessDir: string,
+@@ -2389,7 +2406,7 @@ export function projectChoiceFiles(
+   const surface = projectMcpSurface(projectDir, harnessDir, harness);
+   if (surface.path && existsSync(surface.path)) {
+     files.push({
+-      setting: surface.kind === "claude"
++      setting: surface.kind === "consent"
+         ? "consent-managed MCP server entries"
+         : "always-shipped MCP server configuration",
+       file: surface.path,
+@@ -2399,7 +2416,7 @@ export function projectChoiceFiles(
+ }
+ 
+ type ProjectMcpSurface = {
+-  kind: "claude" | "always" | "none";
++  kind: "consent" | "always" | "none";
+   path?: string;
+ };
+ 
+@@ -2409,7 +2426,10 @@ function projectMcpSurface(
+   harness: ModelHarness,
+ ): ProjectMcpSurface {
+   if (harness === "claude") {
+-    return { kind: "claude", path: join(projectDir, ".mcp.json") };
++    return { kind: "consent", path: join(projectDir, ".mcp.json") };
++  }
++  if (harness === "antigravity") {
++    return { kind: "consent", path: join(projectDir, harnessDir, "mcp_config.json") };
+   }
+   if (harness === "kiro") {
+     return {
+@@ -2475,14 +2495,14 @@ export function projectChoiceIssues(
+       issues.push({
+         id: "project-mcp-unreadable",
+         message: `${path} is malformed`,
+-        remediation: `Repair .mcp.json, then rerun ${invocationForHarness(harnessDir)} config project.`,
++        remediation: `Repair ${harness === "antigravity" ? path : ".mcp.json"}, then rerun ${invocationForHarness(harnessDir)} config project.`,
+       });
+       return issues;
+     }
+   }
+   if (
+     record.mcp === "defaults" &&
+-    SHIPPED_MCP_SERVERS.some((name) => !servers.has(name))
++    shippedMcpServers(harness).some((name) => !servers.has(name))
+   ) {
+     issues.push({
+       id: "project-mcp-defaults-drift",
+@@ -2491,9 +2511,9 @@ export function projectChoiceIssues(
+     });
+   }
+   if (
+-    surface.kind === "claude" &&
++    surface.kind === "consent" &&
+     record.mcp === "none" &&
+-    SHIPPED_MCP_SERVERS.some((name) => servers.has(name))
++    shippedMcpServers(harness).some((name) => servers.has(name))
+   ) {
+     issues.push({
+       id: "project-mcp-none-drift",
+@@ -3057,6 +3077,7 @@ export function trustFilesForHarness(
+       join(projectDir, harnessDir, "cli.json"),
+     );
+   }
++  if (harness === "antigravity") files.push(join(projectDir, harnessDir, "hooks.json"));
+   if (harness === "copilot") {
+     files.push(join(projectDir, ".github", "hooks", "aidlc.json"), copilotConfigPath());
+   }

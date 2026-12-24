@@ -32,6 +32,13 @@ export function parse(args: string[]): { project: string; editors: string[]; wit
             "so one project can use only one of them.",
         );
       }
+      const alone = EDITORS[editor].sharesOnlyWith;
+      if (other !== editor && alone && !alone.includes(other)) {
+        throw new Error(
+          `${EDITORS[editor].product} can share a project only with ${alone.map((name) => EDITORS[name].product).join(", ")}, ` +
+            `not with ${EDITORS[other].product}. Both write AGENTS.md in their own way.`,
+        );
+      }
     }
   }
   return { project: resolve(folders[0]), editors, withMcp };

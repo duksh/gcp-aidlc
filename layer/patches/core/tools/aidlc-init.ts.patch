@@ -1,0 +1,156 @@
+diff --git a/core/tools/aidlc-init.ts b/core/tools/aidlc-init.ts
+index f35a241..bb506f2 100644
+--- a/core/tools/aidlc-init.ts
++++ b/core/tools/aidlc-init.ts
+@@ -887,6 +887,7 @@ function configPositionals(argv: readonly string[]): Array<{ value: string; inde
+ 
+ function modelHarness(value: string): ModelHarness {
+   if (
++    value === "antigravity" ||
+     value === "claude" ||
+     value === "codex" ||
+     value === "copilot" ||
+@@ -6796,6 +6797,49 @@ function mergeKiroMcpServers(
+   return owned;
+ }
+ 
++// Antigravity reads one hooks file per project, .agents/hooks.json, a map of
++// named groups: AI-DLC's and any the team keeps. The staged copy merges the
++// project's file per group, so a refresh keeps the team's groups instead of
++// stopping on the file. --force puts AI-DLC's own group back over a changed
++// one. A file that is not a JSON object, or whose AI-DLC group was changed or
++// turned off, is left to the ownership check, which stops on it: the checks
++// would be off or out of date. Returns the groups that are AI-DLC's, or null
++// when nothing was merged.
++function mergeAntigravityHookGroups(
++  projectDir: string,
++  stagedRoot: string,
++  harnessDir: string,
++  prior: Baseline | null,
++  force: boolean,
++): Record<string, string> | null {
++  const rel = `${harnessDir}/hooks.json`;
++  const currentPath = join(projectDir, rel);
++  const stagedPath = join(stagedRoot, rel);
++  if (!regularFile(currentPath) || !regularFile(stagedPath)) return null;
++  const currentText = readFileSync(currentPath, "utf-8");
++  let current: unknown;
++  let staged: unknown;
++  try {
++    current = JSON.parse(withoutBom(currentText));
++    staged = readJsonFile(stagedPath);
++  } catch {
++    return null;
++  }
++  if (!isRecord(current) || !isRecord(staged)) return null;
++  const shipped = Object.fromEntries(
++    Object.entries(staged).map(([name, value]) => [name, [sha256Bytes(canonical(value))]]),
++  );
++  const groups = { ...current };
++  const recorded = {
++    ...(force ? Object.fromEntries(Object.entries(shipped).map(([name, [hash]]) => [name, hash])) : {}),
++    ...prior?.entries?.[rel],
++  };
++  const owned = mergeJsonMapEntries(groups, staged, recorded, shipped, force);
++  if (Object.keys(staged).some((name) => owned[name] === undefined)) return null;
++  writeFileSync(stagedPath, canonical(groups) === canonical(current) ? currentText : jsonFileText(groups, currentText));
++  return owned;
++}
++
+ // The person's own Kiro MCP settings, read and never written. Under the test
+ // runner only a KIRO_HOME the test names is read, never the host's ~/.kiro.
+ function personalKiroMcpPath(env: NodeJS.ProcessEnv = process.env): string | null {
+@@ -7058,6 +7102,15 @@ function prepareRefreshSource(
+     } catch {
+       // A release without the file ships no servers to record.
+     }
++  } else if (!projectProjection && entries && descriptor.distribution === "antigravity") {
++    // Each hook group the release ships is AI-DLC's until the person changes it.
++    const rel = `${descriptor.harnessDir}/hooks.json`;
++    const groups = readJsonFile(join(sourceRoot, rel));
++    if (isRecord(groups)) {
++      entries[rel] = Object.fromEntries(
++        Object.entries(groups).map(([name, value]) => [name, sha256Bytes(canonical(value))]),
++      );
++    }
+   }
+   const currentHarness = join(projectDir, descriptor.harnessDir);
+   const currentHarnessData = join(currentHarness, "tools", "data", "harness.json");
+@@ -7078,8 +7131,10 @@ function prepareRefreshSource(
+     }
+   }
+   // Kiro CLI always stages: its MCP servers are merged and granted per project.
++  // So does Antigravity: the team's hook groups are merged into the staged file.
+   if (
+     descriptor.distribution !== "kiro" &&
++    descriptor.distribution !== "antigravity" &&
+     !prior &&
+     !regularFile(currentHarnessData) &&
+     !(currentConfiguration && pathPresent(currentConfiguration)) &&
+@@ -7345,6 +7400,14 @@ function prepareRefreshSource(
+       for (const rel of grantKiroMcpServers(projectDir, sourceRoot, root, descriptor.harnessDir)) regenerated.add(rel);
+     }
+   }
++  if (modelHarness(distribution) === "antigravity" && !projectProjection) {
++    const owned = mergeAntigravityHookGroups(projectDir, root, descriptor.harnessDir, prior, force);
++    if (owned !== null) {
++      const rel = `${descriptor.harnessDir}/hooks.json`;
++      regenerated.add(rel);
++      if (entries) entries[rel] = owned;
++    }
++  }
+ 
+   const currentGrid = join(currentHarness, "tools", "data", "scope-grid.json");
+   const stagedGrid = join(stagedHarness, "tools", "data", "scope-grid.json");
+@@ -8997,6 +9060,9 @@ function firstRunNextCommands(distribution: string): [string, string] {
+   if (distribution === "kiro-ide") {
+     return ["kiro                          open Kiro IDE (or kiro-cli --v3) in this repo", '/aidlc "what you want built"  describe your first intent'];
+   }
++  if (distribution === "antigravity") {
++    return ["agy                            open the Antigravity CLI in this repo, or open the folder in the Antigravity app", '/aidlc "what you want built"  describe your first intent'];
++  }
+   if (distribution === "copilot") {
+     return ["copilot                        open Copilot CLI in this repo", '/aidlc "what you want built"  describe your first intent'];
+   }
+@@ -11841,10 +11907,10 @@ function prepareModelsSection(
+       harness,
+       current,
+     );
+-    // On Cursor and GitHub Copilot the session sets every agent's model and
++    // On Cursor, GitHub Copilot and Google Antigravity the session sets every agent's model and
+     // effort, so a clean check names the session, as doctor does, not the
+     // recorded policy.
+-    const sessionSet = harness === "cursor" || harness === "copilot";
++    const sessionSet = harness === "cursor" || harness === "copilot" || harness === "antigravity";
+     // On Kiro's row the agent files' models are checked against Kiro CLI's
+     // list whether or not they match the record.
+     const agentModels = harness === "kiro-ide" ? kiroAgentModelReport(kiroIdeAgentFileModels(selected.root)) : null;
+@@ -14080,7 +14146,11 @@ export async function main(
+               version: own.stamp.frameworkVersion,
+               distribution: own.stamp.distribution,
+               harnessDir: own.stamp.harnessDir,
+-              absent: !pathPresent(join(projectDir, ".mcp.json")),
++              absent: !pathPresent(join(
++                projectDir,
++                own.descriptor.rootIntegrations.find((item) => item.policy === "json-map" && item.optional)?.path ??
++                  ".mcp.json",
++              )),
+             };
+           }
+         }
+@@ -14238,6 +14308,15 @@ export async function main(
+       throw new Error(`project uses ${typedHarnessName(existing.distribution)}; refusing ${typedHarnessName(stamp.distribution)}`);
+     }
+     const installed = discoverProjectHarnesses(projectDir);
++    // Codex and Antigravity both read their skills from .agents/skills, and each
++    // ships its own text for the same names.
++    const skillsRival = { antigravity: "codex", codex: "antigravity" }[stamp.distribution];
++    if (skillsRival && installed.some((candidate) => candidate.distribution === skillsRival)) {
++      throw new SwitchRefusal(
++        `harness ${typedHarnessName(stamp.distribution)} shares directory .agents/skills with installed ${typedHarnessName(skillsRival)}; they cannot coexist in one project`,
++        { kind: "text", text: "keep one of the two in this project, or use a separate checkout of it for the other" },
++      );
++    }
+     // The harness this run replaces in its own directory, if any. A switch is
+     // a refresh of that directory: it plans from the occupant's ownership
+     // baseline and, like any refresh, is done while work is open.

@@ -1,0 +1,80 @@
+diff --git a/core/tools/aidlc-runner-gen.ts b/core/tools/aidlc-runner-gen.ts
+index 7c5a1e4..e94d039 100644
+--- a/core/tools/aidlc-runner-gen.ts
++++ b/core/tools/aidlc-runner-gen.ts
+@@ -94,6 +94,21 @@ function entryFirstCommand(): boolean {
+   return runtimeHarnessName() === "claude";
+ }
+ 
++// Antigravity puts nothing in place of `$ARGUMENTS`, and a shell would drop it
++// without a word. Its shortcuts name the person's words instead and say where
++// to read them.
++function withTypedWords(runner: string, dir: string): string {
++  if (runtimeHarnessName() !== "antigravity") return runner;
++  return runner
++    .replaceAll("$ARGUMENTS", "<typed words>")
++    .replace(
++      /^# .*\n/m,
++      (title) =>
++        `${title}\n\`<typed words>\` below is everything the person typed after \`/${dir}\`: read it from\n` +
++        "their message, pass flags as typed and any other words as one single-quoted\nargument, and leave it out when they typed nothing.\n",
++    );
++}
++
+ // =========================================================================
+ // STAGE-RUNNER HALF
+ // =========================================================================
+@@ -239,7 +254,7 @@ that flag without this skill.
+ export function renderInitRunner(): string {
+   const entrySkill = treeEntrySkillInvocation();
+   const entry = entryFirstCommand();
+-  return `---
++  return withTypedWords(`---
+ name: ${INIT_RUNNER_DIR}
+ generated-by: aidlc-runner-gen
+ description: >
+@@ -308,7 +323,7 @@ no standalone meaning.
+ 
+ 4. If the user gave neither a scope nor a description, do not run a bare
+    \`intent-create\`: ask what they want to build or which scope to use.
+-`;
++`, INIT_RUNNER_DIR);
+ }
+ 
+ // The dir name for the composer shortcut runner: `/aidlc-compose`. A thin
+@@ -328,7 +343,7 @@ const COMPOSE_RUNNER_DIR = "aidlc-compose";
+ export function renderComposeRunner(): string {
+   const entrySkill = treeEntrySkillInvocation();
+   const entry = entryFirstCommand();
+-  return `---
++  return withTypedWords(`---
+ name: ${COMPOSE_RUNNER_DIR}
+ generated-by: aidlc-runner-gen
+ description: >
+@@ -363,7 +378,7 @@ ${entry
+    describes (the composer-dispatch print names the composer agent; render
+    its proposal and hold the approve/edit/reject gate). From here the flow IS
+    the \`${entrySkill}\` flow - continue its loop until the directive says stop.
+-`;
++`, COMPOSE_RUNNER_DIR);
+ }
+ 
+ // Write (or refresh) every stage-runner dir from the RUNNABLE stage list (init
+@@ -669,7 +684,7 @@ export function renderRunner(scope: string, description: string): string {
+   const desc = /[.!?]$/.test(raw) ? raw : `${raw}.`;
+   // A plugin's shortcut (`/<scope>`) is no line the engine reads as one, so it forwards the words on every tree.
+   const entry = entryFirstCommand() && !front?.plugin;
+-  return `---
++  return withTypedWords(`---
+ name: ${dir}
+ generated-by: aidlc-runner-gen
+ description: >
+@@ -796,7 +811,7 @@ preserving any \`--request\` id rather than rebuilding the request.
+   \`next\` and carry on into the new work's first stage in this chat. The line
+   about starting it in a clean chat is an option for the person, never a stop.
+ - **On DECLINE**, proceed with the active intent, the normal loop above.
+-`;
++`, dir);
+ }
+ 
+ function scopeRunnerPath(skillsDir: string, scope: string): string {

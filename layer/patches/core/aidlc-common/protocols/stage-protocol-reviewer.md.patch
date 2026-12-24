@@ -1,0 +1,17 @@
+diff --git a/core/aidlc-common/protocols/stage-protocol-reviewer.md b/core/aidlc-common/protocols/stage-protocol-reviewer.md
+index 319888d..32648d2 100644
+--- a/core/aidlc-common/protocols/stage-protocol-reviewer.md
++++ b/core/aidlc-common/protocols/stage-protocol-reviewer.md
+@@ -442,6 +442,12 @@ If `directive.reviewer` is present, invoke the reviewer as a sub-agent (via the
+ 
+ ---
+ 
++### Google Antigravity
++
++If `directive.reviewer` is present, invoke the reviewer as a sub-agent (via the `invoke_subagent` tool, one `Subagents` entry whose `TypeName` is the reviewer agent's name; leave `Workspace` out, so it reviews this folder and not a copy). It has no shell: name in the brief the validation results you already have, and it notes any tool it could not run. It cannot ask the person anything and cannot approve; wait for its result message, then read the review file.
++
++---
++
+ ### opencode
+ 
+ If `directive.reviewer` is present, invoke the reviewer as a sub-agent (via the `task` tool targeting the reviewer agent).

@@ -1,5 +1,5 @@
 diff --git a/core/tools/aidlc-update.ts b/core/tools/aidlc-update.ts
-index 46b8cc5..f54c264 100644
+index 46b8cc5..d56e9fb 100644
 --- a/core/tools/aidlc-update.ts
 +++ b/core/tools/aidlc-update.ts
 @@ -343,7 +343,7 @@ export async function refreshUpdateState(
@@ -7,7 +7,7 @@ index 46b8cc5..f54c264 100644
            `update refresh unavailable; the ${PREVIEW_CHANNEL} release list is too large to ` +
            `download. To update now, run \`aidlc update --version <id>\` with a ` +
 -          `${PREVIEW_CHANNEL} id from https://github.com/awslabs/aidlc-workflows/releases`;
-+          `${PREVIEW_CHANNEL} id from https://github.com/duksh/gcp-aidlc-workflows/releases`;
++          `${PREVIEW_CHANNEL} id from https://github.com/duksh/gcp-aidlc/releases`;
        }
      }
      return {

@@ -1,0 +1,99 @@
+diff --git a/core/tools/aidlc-lib.ts b/core/tools/aidlc-lib.ts
+index 0beddac..3579640 100644
+--- a/core/tools/aidlc-lib.ts
++++ b/core/tools/aidlc-lib.ts
+@@ -64,14 +64,16 @@ import {
+   repoNameRefusal,
+   normalizeDriveLetter,
+   inertPath,
++  projectSettingsRepair,
++  setUpForAntigravity,
+   singleOrSyncUploadLinked,
+   singleOrSyncUploadLinkedArtifact,
+-  typedHarnessName,
+   WORKSPACE_ENGINE_DIR,
+   workspaceEngineFile,
+   workspaceEnginePath,
+   withoutBunLaunchOptions,
+ } from "./aidlc-runtime-paths.ts";
++import { openHiddenKeys } from "./aidlc-tiers.ts";
+ export {
+   ensureWorkspaceEngineFolder,
+   entrySkillInvocation,
+@@ -901,6 +903,7 @@ const KNOWN_RULES_SUBDIR: Record<string, string> = {
+   // *.ts as custom tools, so the engine cannot live there); no rename needed.
+   ".aidlc": "rules",
+   ".cursor": "rules",
++  ".agents": "rules",
+ };
+ 
+ /** One MIME type's text extractor, as configured in harness.json. */
+@@ -3188,7 +3191,8 @@ export function terminalCommandRelay(command: string, output: string, exitCode?:
+ // strings match, which is a pre-existing class shared with the old detectors.
+ // That direction fails closed: over-detection nudges, never releases.
+ 
+-const engineCommandHarnessPattern = KNOWN_HARNESS_DIRS
++// `.agents`: Antigravity's, but no probe hint (Codex has skills there).
++const engineCommandHarnessPattern = [...KNOWN_HARNESS_DIRS, ".agents"]
+   .map((dir) => dir.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+   .join("|");
+ const sourceEngineDispatcherPath =
+@@ -4778,6 +4782,7 @@ const CODEKB_INSTALL_ENTRY_DIRS = [".github/agents", ".github/hooks", ".github/s
+ export function codekbFingerprintExcludes(projectDir: string, sourceDir: string): string[] {
+   if (sourceDir !== projectDir) return [];
+   const excluded = new Set<string>([...CODEKB_INSTALL_DIRS, ...AIDLC_ROOT_SETTINGS_FILES]);
++  if (existsSync(join(projectDir, ".agents", HARNESS_SHELL_MANIFEST_REL))) excluded.add(".agents");
+   for (const parent of CODEKB_INSTALL_ENTRY_DIRS) {
+     const parentDir = join(projectDir, ...parent.split("/"));
+     let entries: Dirent[];
+@@ -10640,6 +10645,7 @@ function installedHarnessNameForTarget(target: ActiveDirectiveTarget): string |
+     const dir = harnessDir();
+     if (dir === ".aidlc") return "opencode";
+     if (dir === ".kiro") return "kiro";
++    if (dir === ".agents") return "antigravity";
+     return /^\.[a-z0-9][a-z0-9._-]*$/i.test(dir) ? dir.slice(1) : null;
+   }
+ }
+@@ -27922,15 +27928,6 @@ export function hookActivation(): HookActivation | null {
+   }
+ }
+ 
+-/** Doctor's repair for a missing or unreadable project settings file; the hooks-off step names it too. */
+-export function projectSettingsRepair(distribution: string): string {
+-  const invoke = aidlcInvocation();
+-  const source = invoke === "aidlc"
+-    ? ""
+-    : ` --from <the runtime/${distribution} root you copied from>`;
+-  return `run \`${invoke} config --harness ${typedHarnessName(distribution)}${source}\` to put back AI-DLC's hooks (your own hooks are kept)`;
+-}
+-
+ /**
+  * The harness's line for its hook registration file when that file is
+  * missing, not valid JSON, or valid and running none of AI-DLC's hooks (read
+@@ -28103,7 +28100,7 @@ export function agentHostMark(env: NodeJS.ProcessEnv = process.env): string | nu
+       key.toUpperCase().startsWith(candidate));
+     if (prefix !== undefined) return AGENT_HOST_PREFIXES[prefix];
+   }
+-  return null;
++  return setUpForAntigravity() ? "Google Antigravity" : null;
+ }
+ 
+ // The hosts that run their agent's commands in a terminal of their own, named the
+@@ -37025,7 +37022,7 @@ function parseAgentFrontmatter(path: string): AgentMetadata {
+ 
+ export function frontmatterBlock(body: string): string | null {
+   const m = body.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+-  return m?.[1] ?? null;
++  return openHiddenKeys(m?.[1]) ?? null;
+ }
+ 
+ // Every runner skill aidlc-runner-gen writes carries `generated-by:
+@@ -40828,7 +40825,7 @@ export function writeGuardStoodAside(line: string): void {
+  * A line for the agent on a PreToolUse call that goes on, where the harness
+  * delivers one: Claude Code reads the hook's additionalContext there (2.1.9 and
+  * later; measured on 2.1.309) and shows the person none of it. The Codex,
+- * Copilot, Cursor, Kiro CLI and opencode adapters drop this hook's output on a
++ * Copilot, Cursor, Kiro CLI, opencode and Antigravity adapters drop this hook's output on a
+  * call that goes on, and Kiro IDE does not read PreToolUse stdout, so there it
+  * writes nothing and returns false.
+  */

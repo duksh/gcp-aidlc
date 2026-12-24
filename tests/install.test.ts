@@ -126,6 +126,9 @@ for (const [editor, { product, folders }] of Object.entries(EDITORS)) {
 test("two editors can share a project unless they need the same folder", () => {
   expect(parse(["p", "--for", "claude,codex"]).editors).toEqual(["claude", "codex"]);
   expect(() => parse(["p", "--for", "copilot,opencode"])).toThrow("both need the .aidlc/ folder");
+  expect(() => parse(["p", "--for", "codex,antigravity"])).toThrow("both need the .agents/ folder");
+  expect(() => parse(["p", "--for", "cursor,copilot"])).toThrow("GitHub Copilot can share a project only with Claude Code");
+  expect(parse(["p", "--for", "copilot,claude"]).editors).toEqual(["copilot", "claude"]);
   expect(() => parse(["p", "--for", "kiro"])).toThrow('There is no edition for "kiro"');
   const path = project("pair");
   installInto(path, "--for", "claude,codex");

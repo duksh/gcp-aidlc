@@ -1,0 +1,31 @@
+diff --git a/core/tools/aidlc-plugin.ts b/core/tools/aidlc-plugin.ts
+index 5fea5ce..c100159 100644
+--- a/core/tools/aidlc-plugin.ts
++++ b/core/tools/aidlc-plugin.ts
+@@ -134,7 +134,7 @@ export type InvalidInstalledPlugin = {
+ 
+ export type PluginInventory = {
+   capability: InventoryCapability;
+-  harness: "claude" | "codex" | "kiro" | "cursor" | "copilot" | "opencode";
++  harness: "claude" | "codex" | "kiro" | "cursor" | "copilot" | "opencode" | "antigravity";
+   source?: string;
+   installed: InstalledPlugin[];
+   invalid: InvalidInstalledPlugin[];
+@@ -280,6 +280,7 @@ function hostManifestDirectory(harness: PluginInventory["harness"]): string {
+   if (harness === "kiro") return ".kiro-plugin";
+   if (harness === "cursor") return ".cursor-plugin";
+   if (harness === "copilot") return ".plugin";
++  if (harness === "antigravity") return ".antigravity-plugin";
+   return ".opencode-plugin";
+ }
+ 
+@@ -457,7 +458,8 @@ function harnessKind(harnessDir = runtimeHarnessDir(), projectDir = resolveProje
+     declared === "kiro-ide" ||
+     declared === "cursor" ||
+     declared === "copilot" ||
+-    declared === "opencode"
++    declared === "opencode" ||
++    declared === "antigravity"
+   ) {
+     return declared === "kiro-ide" ? "kiro" : declared;
+   }

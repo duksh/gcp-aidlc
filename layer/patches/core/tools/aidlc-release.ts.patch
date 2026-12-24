@@ -1,5 +1,5 @@
 diff --git a/core/tools/aidlc-release.ts b/core/tools/aidlc-release.ts
-index b264c18..3efc367 100644
+index b264c18..5ad7fe1 100644
 --- a/core/tools/aidlc-release.ts
 +++ b/core/tools/aidlc-release.ts
 @@ -170,7 +170,7 @@ const MAX_RELEASE_LIST_PAGE_BYTES = 4 * 1024 * 1024;
@@ -7,7 +7,7 @@ index b264c18..3efc367 100644
  const PROGRESS_WIDTH = 72;
  const PROVENANCE_BUNDLE = "aidlc-release.intoto.jsonl";
 -const DEFAULT_RELEASE_REPOSITORY = "awslabs/aidlc-workflows";
-+const DEFAULT_RELEASE_REPOSITORY = "duksh/gcp-aidlc-workflows";
++const DEFAULT_RELEASE_REPOSITORY = "duksh/gcp-aidlc";
  const GITHUB_API_HEADERS = {
    Accept: "application/vnd.github+json",
    "User-Agent": "aidlc-native-lifecycle",
@@ -16,7 +16,7 @@ index b264c18..3efc367 100644
            `could not list ${PREVIEW_CHANNEL} releases: the release list is too large ` +
              `to download. To update now, run \`aidlc update --version <id>\` with a ` +
 -            `${PREVIEW_CHANNEL} id from https://github.com/awslabs/aidlc-workflows/releases`,
-+            `${PREVIEW_CHANNEL} id from https://github.com/duksh/gcp-aidlc-workflows/releases`,
++            `${PREVIEW_CHANNEL} id from https://github.com/duksh/gcp-aidlc/releases`,
            "preview-list-too-large",
          );
        }

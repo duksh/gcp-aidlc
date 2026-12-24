@@ -9,7 +9,7 @@ stops for your approval along the way.
 The [original](https://github.com/awslabs/aidlc-workflows) assumes you build on AWS. This edition
 gives you the same workflow for **Google Cloud**, using **Terraform**, with extra guides on **GKE**,
 **FinOps** and **data engineering**. It runs in **Google Antigravity, Claude Code, Codex, GitHub Copilot,
-Cursor and opencode**.
+Cursor (now called Grok Build) and opencode**.
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ Replace `claude` with your editor's name:
 | Claude Code | `claude` | `/aidlc` |
 | Codex | `codex` | `$aidlc` |
 | GitHub Copilot | `copilot` | `/aidlc` |
-| Cursor | `cursor` | `/aidlc` |
+| Cursor (now called Grok Build) | `cursor` | `/aidlc` |
 | opencode | `opencode` | `/aidlc` |
 
 **3. Open the project in your editor and say yes when it asks to trust the folder or its hooks.** The
@@ -110,7 +110,7 @@ bun run install-into ~/my-project --for claude --with-mcp
 ```
 
 This adds Google's `gcloud` and observability MCP servers, plus Context7 for library documentation. It works
-for Claude Code. For the others, [add the servers by hand](docs/editors.md#optional-let-the-assistant-query-google-cloud).
+for Claude Code and Google Antigravity. For the others, [add the servers by hand](docs/editors.md#optional-let-the-assistant-query-google-cloud).
 The `gcloud` server can do **anything your signed-in account can do**, including deleting resources.
 Use an account with few permissions, or
 [impersonate a limited service account](https://cloud.google.com/docs/authentication/use-service-account-impersonation).
@@ -135,7 +135,11 @@ The [web page](site/index.html) follows [DESIGN.md](DESIGN.md). It publishes its
 ## Limits
 
 - The original also supports Kiro. This edition does not: it has Google Antigravity instead.
-- Antigravity support is new and ours, not the original's. Try it on a test project first.
+- Antigravity support is new and ours, not the original's. Our tests imitate Antigravity: nobody has checked
+  it in a real session yet. Try it on a test project first, and see
+  [what to watch](docs/editors.md#google-antigravity).
+- The approval checks catch mistakes and shortcuts. Like the original's, they do not stop an AI that disguises
+  a command. Keep the real lock in Google Cloud: use an account that cannot do more than the project needs.
 - The AI follows written guidance. It can still be wrong, and Google Cloud changes often.
 - If you also have the original's `aidlc` command installed, do not run it in a project that uses this
   edition: it can put the AWS files back.
