@@ -170,6 +170,7 @@
   .worth { display: grid; gap: 16px; }
   .worth > * { min-width: 0; }
   .worth .sum { margin-top: 12px; }
+  .bill { margin-top: 64px; }
   .worth tbody th, .worth tbody td { white-space: nowrap; }
   @media (min-width: 900px) { .worth { grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; } .worth .table { margin-top: 0; } }
 
@@ -251,7 +252,7 @@
       <p class="intro">A Google Cloud architect agent designs the infrastructure and leads the step that creates it. It is told to read these guides first. They are plain text, so you can read and edit them too. The AI can still be wrong, so check what it proposes.</p>
       <dl class="guides">
         <div><dt>GKE</dt><dd>Google’s managed Kubernetes. Starts with a useful question: do you need Kubernetes, or would Cloud Run do? Then who looks after the servers, private networking, upgrades, scaling, and what to check first when something fails.</dd></div>
-        <div><dt>FinOps</dt><dd>Keeping cloud costs under control. Labels from day one, billing data in BigQuery, budgets, removing waste, discounts for a one or three year commitment, and a monthly checklist.</dd></div>
+        <div><dt>FinOps</dt><dd>Keeping cloud costs under control. Labels from day one, billing data in BigQuery, a query that splits the bill by team, budgets, removing waste, discounts for a one or three year commitment, and a monthly checklist.</dd></div>
         <div><dt>Data engineering</dt><dd>Batch or streaming, where files land in Cloud Storage, BigQuery table design, data quality, and what to do about duplicate or late data.</dd></div>
         <div><dt>Terraform</dt><dd>How to organise the files, where to keep Terraform’s record of what it created, roles with few permissions, secrets, tests, and pipelines that sign in without key files.</dd></div>
       </dl>
@@ -317,6 +318,25 @@ bun run build</code></pre><button type="button" class="copy" hidden>Copy</button
           </tbody>
         </table>
         <p class="small muted sum">Break-even = fixed costs ÷ (price − cost per customer).<br>A: 3,000 ÷ (20 − 3 − 2). B: 3,000 ÷ (20 − 3 − 5).</p>
+      </div>
+    </div>
+    <div class="wrap worth bill">
+      <div>
+        <h3>Then the first bill arrives. Who owns it?</h3>
+        <p class="intro">You built design A and planned for $2 of cloud per customer. The bill is $660, which is $3 per customer. You make $80 instead of $300. Where did the extra dollar go?</p>
+        <p class="intro">Labels answer that. The FinOps guide tells your AI to label resources by team from day one. It also has a BigQuery query that splits the bill by those labels, in a file FiceCal can read. <a href="https://github.com/duksh/gcp-aidlc/blob/main/layer/files/core/knowledge/aidlc-gcp-platform-agent/cost-optimization-patterns.md#cost-by-owner-for-focus-tools">See the query</a>.</p>
+      </div>
+      <div class="table">
+        <table class="stack">
+          <caption class="small muted">The $660 bill, split by team</caption>
+          <thead><tr><th scope="col">Team</th><th scope="col">Cloud a month</th><th scope="col">Per customer</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Checkout</th><td data-label="Cloud a month">$440</td><td data-label="Per customer">$2.00</td></tr>
+            <tr><th scope="row">Data</th><td data-label="Cloud a month">$110</td><td data-label="Per customer">$0.50</td></tr>
+            <tr><th scope="row">No team label</th><td data-label="Cloud a month">$110</td><td data-label="Per customer">$0.50</td></tr>
+          </tbody>
+        </table>
+        <p class="small muted sum">An invented example. The query uses Google’s FOCUS billing export, which was in preview in late 2026.</p>
       </div>
     </div>
   </section>

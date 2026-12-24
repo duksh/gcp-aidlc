@@ -8,7 +8,8 @@ stops for your approval along the way.
 
 The [original](https://github.com/awslabs/aidlc-workflows) assumes you build on AWS. This edition
 gives you the same workflow for **Google Cloud**, using **Terraform**, with extra guides on **GKE**,
-**FinOps** and **data engineering**. It runs in [Claude Code](https://code.claude.com/docs).
+**FinOps** and **data engineering**. It runs in **Google Antigravity, Claude Code, Codex, GitHub Copilot,
+Cursor and opencode**.
 
 ```mermaid
 flowchart LR
@@ -23,8 +24,8 @@ You approve the work at each step before the next one starts.
 
 ## Install
 
-You need [Claude Code](https://code.claude.com/docs), [Git](https://git-scm.com/) and
-[Bun](https://bun.sh/) 1.4.4 or newer. To deploy, you also need the
+You need one of those editors, [Git](https://git-scm.com/) and [Bun](https://bun.sh/) 1.4.4 or newer. To
+deploy, you also need a Google Cloud project with billing turned on, the
 [gcloud CLI](https://cloud.google.com/sdk/docs/install) and
 [Terraform](https://developer.hashicorp.com/terraform/install).
 
@@ -36,17 +37,30 @@ cd gcp-aidlc
 bun run build
 ```
 
-**2. Add it to your project.** Your own `CLAUDE.md`, `.gitignore` and `.mcp.json` entries are kept.
+**2. Add it to your project.** The project must be a Git repository. Your own files and settings are kept.
 
 ```bash
-bun run install-into ~/my-project
+bun run install-into ~/my-project --for claude
 ```
 
-**3. Check it.**
+Replace `claude` with your editor's name:
 
-```bash
-cd ~/my-project
-bun .claude/tools/aidlc.ts doctor
+| Editor | Name after `--for` | Start AI-DLC with |
+| --- | --- | --- |
+| Google Antigravity | `antigravity` | `/aidlc` |
+| Claude Code | `claude` | `/aidlc` |
+| Codex | `codex` | `$aidlc` |
+| GitHub Copilot | `copilot` | `/aidlc` |
+| Cursor | `cursor` | `/aidlc` |
+| opencode | `opencode` | `/aidlc` |
+
+**3. Open the project in your editor and say yes when it asks to trust the folder or its hooks.** The
+approvals do not work without this. [Choose your editor](docs/editors.md) shows the exact step.
+
+**4. Check it.** Type this in your editor (`$aidlc --doctor` in Codex):
+
+```text
+/aidlc --doctor
 ```
 
 `0 problems` is what you want. A few warnings are normal at this point: AI-DLC has not run yet, and its new
@@ -54,7 +68,7 @@ files are not in Git. Commit them so your team gets the same setup.
 
 ## Your first run
 
-Start small. Open Claude Code in your project with `claude`, then type:
+Start small. In your editor, type (Codex uses `$aidlc` here and below):
 
 ```text
 /aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform
@@ -92,13 +106,24 @@ Coming from AWS, or learning both? See [AWS to Google Cloud](docs/aws-to-gcp.md)
 ### Optional: let the assistant query Google Cloud
 
 ```bash
-bun run install-into ~/my-project --with-mcp
+bun run install-into ~/my-project --for claude --with-mcp
 ```
 
-This adds Google's `gcloud` and observability MCP servers, plus Context7 for library documentation.
+This adds Google's `gcloud` and observability MCP servers, plus Context7 for library documentation. It works
+for Claude Code. For the others, [add the servers by hand](docs/editors.md#optional-let-the-assistant-query-google-cloud).
 The `gcloud` server can do **anything your signed-in account can do**, including deleting resources.
 Use an account with few permissions, or
 [impersonate a limited service account](https://cloud.google.com/docs/authentication/use-service-account-impersonation).
+
+## Will it pay for itself?
+
+AI-DLC helps you decide **what to build**. [FiceCal](https://duksh.github.io/ficecal/), a free calculator from
+the same maker, helps you see **whether it makes money**:
+
+- **Before you build:** how many customers cover the cost of this design?
+- **After the first bill:** what does each team cost per customer, and which costs have no owner? The
+  [FinOps guide](layer/files/core/knowledge/aidlc-gcp-platform-agent/cost-optimization-patterns.md#cost-by-owner-for-focus-tools)
+  has the BigQuery query for this.
 
 ## Change it
 
@@ -109,7 +134,8 @@ The [web page](site/index.html) follows [DESIGN.md](DESIGN.md). It publishes its
 
 ## Limits
 
-- Claude Code only. The original also supports other tools, but this edition is not built for them.
+- The original also supports Kiro. This edition does not: it has Google Antigravity instead.
+- Antigravity support is new and ours, not the original's. Try it on a test project first.
 - The AI follows written guidance. It can still be wrong, and Google Cloud changes often.
 - If you also have the original's `aidlc` command installed, do not run it in a project that uses this
   edition: it can put the AWS files back.

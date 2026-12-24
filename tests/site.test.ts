@@ -48,7 +48,13 @@ test("has no broken links to its own sections, files or repository", () => {
   const files = [...all(/(?:href|content)="(?:https:\/\/duksh\.github\.io\/gcp-aidlc\/)?([\w/-]+\.\w+)"/g), ...all(/url\(([^)]+)\)/g)];
   expect(files).toContain("share.png");
   for (const file of files) expect([file, existsSync(join(ROOT, "site", file))]).toEqual([file, true]);
-  for (const file of all(new RegExp(`${REPO}/blob/main/([^"]+)"`, "g"))) expect([file, existsSync(join(ROOT, file))]).toEqual([file, true]);
+  for (const link of all(new RegExp(`${REPO}/blob/main/([^"]+)"`, "g"))) {
+    const [file, section] = link.split("#");
+    expect([file, existsSync(join(ROOT, file))]).toEqual([file, true]);
+    if (!section) continue;
+    const headings = [...readFileSync(join(ROOT, file), "utf-8").matchAll(/^#+ (.+)$/gm)];
+    expect(headings.map(([, text]) => text.toLowerCase().replace(/[^\w -]/g, "").replaceAll(" ", "-"))).toContain(section);
+  }
   for (const repo of all(/(https:\/\/github\.com\/duksh\/[\w-]+)/g)) expect(repo).toBe(REPO);
 });
 
@@ -63,4 +69,14 @@ test("the break-even example adds up, and FiceCal opens with the same numbers", 
     expect(given("fixed") / margin).toBe(Number(breakEven));
     expect(given("customers") * margin - given("fixed")).toBe(result === "profit" ? Number(amount) : -Number(amount));
   }
+});
+
+test("the bill example adds up and follows on from design A", () => {
+  const [, total, perCustomer, profit] = html.match(/The bill is \$(\d+), which is \$(\d+) per customer\. You make \$(\d+) instead of \$300/)!.map(Number);
+  const teams = [...html.matchAll(/<td data-label="Cloud a month">\$(\d+)<\/td><td data-label="Per customer">\$([\d.]+)</g)];
+  expect(teams).toHaveLength(3);
+  expect(teams.reduce((sum, [, cost]) => sum + Number(cost), 0)).toBe(total);
+  for (const [, cost, each] of teams) expect(Number(cost) / 220).toBe(Number(each));
+  expect(total / 220).toBe(perCustomer);
+  expect(220 * (20 - 3 - perCustomer) - 3000).toBe(profit);
 });

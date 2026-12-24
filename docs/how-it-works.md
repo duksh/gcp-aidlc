@@ -34,7 +34,8 @@ If you know Kubernetes, this is Kustomize's idea: a base plus an overlay.
 bun run edit
 ```
 
-**2. Change files** under `.work/upstream/core` or `.work/upstream/harness/claude`. The guides are in
+**2. Change files** under `.work/upstream/core`, which every editor shares, or
+`.work/upstream/harness/<editor>`, which holds what one editor needs. The guides are in
 `.work/upstream/core/knowledge`.
 
 **3. Save your changes back to `layer/`, then build and test.**
