@@ -63,6 +63,37 @@ ORDER BY net_cost DESC;
 - Newer spend-based commitments show up as a lower `cost`, not as a credit on the usage row. Reports that calculate savings must handle both forms.
 - Watch the `unlabelled` share. If it grows, fix labelling before discussing team budgets.
 
+### Cost by Owner for FOCUS Tools
+FOCUS is an open format for cloud bills, so one tool can read bills from any provider. Google Cloud has a separate FOCUS export, in preview in late 2026. Check its current status and columns before building on it.
+
+FOCUS tools expect a `Tags` column with JSON such as `{"team":"checkout"}`. Google's export has no `Tags` column. It lists labels in `x_Labels` and `x_ProjectLabels` instead. This query translates them for one finished month:
+```sql
+WITH bill AS (
+  SELECT
+    BillingPeriodStart, BillingCurrency, BilledCost,
+    COALESCE(
+      (SELECT l.value FROM UNNEST(x_Labels) AS l WHERE l.key = 'team'),
+      (SELECT l.value FROM UNNEST(x_ProjectLabels) AS l WHERE l.key = 'team')) AS team,
+    COALESCE(
+      (SELECT l.value FROM UNNEST(x_Labels) AS l WHERE l.key = 'service'),
+      (SELECT l.value FROM UNNEST(x_ProjectLabels) AS l WHERE l.key = 'service')) AS service
+  FROM `example-billing.gcp_billing_immutable_XXXXXX_XXXXXX_XXXXXX_US.gcp_billing_export_focus_XXXXXX_XXXXXX_XXXXXX`
+  WHERE BillingPeriodStart >= TIMESTAMP('2026-01-01')
+    AND BillingPeriodStart < TIMESTAMP('2026-02-01')
+)
+SELECT
+  BillingPeriodStart, BillingCurrency,
+  SUM(BilledCost) AS BilledCost,
+  TO_JSON_STRING(STRUCT(team, service)) AS Tags
+FROM bill
+GROUP BY BillingPeriodStart, BillingCurrency, Tags;
+```
+- Save the result as CSV. [FiceCal](https://duksh.github.io/ficecal/#/start), a free calculator from the maker of this edition, reads it: choose "Check my business", then load the file in the card "Cloud cost per customer, by team or product". The file stays in the browser.
+- `BilledCost` already includes credits. Do not add `x_Credits` as well, unlike in the standard export above.
+- `"team":null` means nobody owns that cost. Tax and support can land there too.
+- Compare the total with the invoice the first time.
+- The result has only the columns needed to split cost. It is not a complete FOCUS file, so a FOCUS validator will reject it.
+
 ## Operate: Budgets, Alerts and Caps
 
 - **A budget sends alerts. It does not stop spending.** Usage continues past 100%.
