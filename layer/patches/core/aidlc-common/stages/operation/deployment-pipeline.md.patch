@@ -1,0 +1,13 @@
+diff --git a/core/aidlc-common/stages/operation/deployment-pipeline.md b/core/aidlc-common/stages/operation/deployment-pipeline.md
+index d387a4b..8e1efdc 100644
+--- a/core/aidlc-common/stages/operation/deployment-pipeline.md
++++ b/core/aidlc-common/stages/operation/deployment-pipeline.md
+@@ -66,7 +66,7 @@ Create questions file covering:
+ - What environment promotion gates (dev → staging → prod)?
+ - What approval workflows for production?
+ - What rollback procedure?
+-- What feature flag strategy (CloudWatch Evidently, AppConfig)?
++- What feature flag strategy (an OpenFeature provider, Firebase Remote Config, App Lifecycle Manager feature flags after checking their launch stage, or flags kept in Parameter Manager)?
+ 
+ Follow stage-protocol.md question flow.
+ 

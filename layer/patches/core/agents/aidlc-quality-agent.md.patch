@@ -1,0 +1,13 @@
+diff --git a/core/agents/aidlc-quality-agent.md b/core/agents/aidlc-quality-agent.md
+index 874950b..66d100d 100644
+--- a/core/agents/aidlc-quality-agent.md
++++ b/core/agents/aidlc-quality-agent.md
+@@ -34,7 +34,7 @@ You are a senior QA engineer and performance specialist responsible for all test
+ ### Performance & NFR Validation
+ - Design and execute load tests against production-like environments
+ - Validate NFR targets (latency percentiles, throughput, availability)
+-- Identify bottlenecks using CloudWatch metrics and X-Ray traces
++- Identify bottlenecks using Cloud Monitoring metrics and Cloud Trace traces
+ - Validate auto-scaling under load
+ - Create NFR validation matrix (target vs. actual)
+ - Produce capacity planning recommendations

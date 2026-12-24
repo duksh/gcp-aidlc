@@ -1,0 +1,13 @@
+diff --git a/core/aidlc-common/stages/operation/observability-setup.md b/core/aidlc-common/stages/operation/observability-setup.md
+index 2e4f76c..7671d89 100644
+--- a/core/aidlc-common/stages/operation/observability-setup.md
++++ b/core/aidlc-common/stages/operation/observability-setup.md
+@@ -74,7 +74,7 @@ Follow stage-protocol.md question flow.
+ 
+ ### Step 3: Generate Artifacts
+ 
+-Create CloudWatch dashboard configurations, alarm definitions (with severity, SNS routing, escalation), SLO/SLI tracking configuration, CloudWatch Logs Insights saved queries, X-Ray tracing configuration, and anomaly detection configuration.
++Create Cloud Monitoring dashboard configurations, alarm definitions (alerting policies with severity, notification channels, escalation), SLO/SLI tracking configuration, Cloud Logging saved queries, Cloud Trace configuration, and anomaly detection configuration (forecast and metric-absence alert conditions, and SLO burn-rate alerts).
+ 
+ ### Step 4: Completion Handoff
+ 

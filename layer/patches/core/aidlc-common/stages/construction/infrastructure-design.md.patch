@@ -1,0 +1,22 @@
+diff --git a/core/aidlc-common/stages/construction/infrastructure-design.md b/core/aidlc-common/stages/construction/infrastructure-design.md
+index 8c3dc9c..dc5578e 100644
+--- a/core/aidlc-common/stages/construction/infrastructure-design.md
++++ b/core/aidlc-common/stages/construction/infrastructure-design.md
+@@ -66,7 +66,7 @@ outputs: "infrastructure-specification.md (deployment + services + shared, tabul
+ 
+ ## Constraints
+ 
+-This is a design stage — artifacts describe what infrastructure is needed and why, not implementation-ready code. Complete IaC (CDK constructs, Terraform modules, CloudFormation), full Lambda handlers, and IAM policy documents belong in code-generation, which runs after this stage in every scope that runs it (including `infra`) and writes them under Plan Approval. Limit code to short illustrative snippets (pseudocode or interface-level, ≤15 lines) that clarify a design decision.
++This is a design stage — artifacts describe what infrastructure is needed and why, not implementation-ready code. Complete IaC (Terraform modules and roots), full Cloud Run function handlers, and complete IAM policies belong in code-generation, which runs after this stage in every scope that runs it (including `infra`) and writes them under Plan Approval. Limit code to short illustrative snippets (pseudocode or interface-level, ≤15 lines) that clarify a design decision.
+ 
+ ## Steps
+ 
+@@ -166,7 +166,7 @@ mark one that needs none `N/A` with the reason:
+   "unit": "u1-auth",
+   "upstream_ids": ["NFR1.1", "NFR3.1"],
+   "coverage": [
+-    { "id": "NFR1.1", "status": "OK", "target": "ElastiCache cluster" },
++    { "id": "NFR1.1", "status": "OK", "target": "Memorystore instance" },
+     { "id": "NFR3.1", "status": "GAP" }
+   ]
+ }

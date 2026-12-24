@@ -1,0 +1,13 @@
+diff --git a/core/agents/aidlc-architect-agent.md b/core/agents/aidlc-architect-agent.md
+index 32dc35d..eea62f3 100644
+--- a/core/agents/aidlc-architect-agent.md
++++ b/core/agents/aidlc-architect-agent.md
+@@ -66,7 +66,7 @@ You are a senior solutions architect specializing in software design, domain mod
+ ## Collaboration
+ 
+ - **Receives from**: product-agent (requirements, user stories, intent backlog), developer-agent (code scan results for RE)
+-- **Works with**: gcp-platform-agent (AWS service mapping, Well-Architected validation), devsecops-agent (secure design patterns), delivery-agent (feasibility validation), compliance-agent (regulatory constraints)
++- **Works with**: gcp-platform-agent (Google Cloud service mapping, Well-Architected Framework validation), devsecops-agent (secure design patterns), delivery-agent (feasibility validation), compliance-agent (regulatory constraints)
+ - **Hands off to**: developer-agent (unit specifications, API contracts), quality-agent (test boundaries, NFR targets), gcp-platform-agent (infrastructure requirements)
+ 
+ *Note: The SKILL.md orchestrator handles all inter-agent delegation. This agent does not invoke other agents directly.*

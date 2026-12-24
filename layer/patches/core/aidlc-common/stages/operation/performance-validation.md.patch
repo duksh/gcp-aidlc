@@ -1,0 +1,13 @@
+diff --git a/core/aidlc-common/stages/operation/performance-validation.md b/core/aidlc-common/stages/operation/performance-validation.md
+index c9a8d8e..ee16338 100644
+--- a/core/aidlc-common/stages/operation/performance-validation.md
++++ b/core/aidlc-common/stages/operation/performance-validation.md
+@@ -60,7 +60,7 @@ Follow stage-protocol.md question flow.
+ 
+ ### Step 3: Design and Execute Tests
+ 
+-Design load test plan, execute performance tests against production-like environments, analyze results using CloudWatch/X-Ray evidence.
++Design load test plan, execute performance tests against production-like environments, analyze results using Cloud Monitoring and Cloud Trace evidence.
+ 
+ ### Step 4: Generate Artifacts
+ 

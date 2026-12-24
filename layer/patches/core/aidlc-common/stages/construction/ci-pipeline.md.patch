@@ -1,0 +1,26 @@
+diff --git a/core/aidlc-common/stages/construction/ci-pipeline.md b/core/aidlc-common/stages/construction/ci-pipeline.md
+index 989bf66..2009b0a 100644
+--- a/core/aidlc-common/stages/construction/ci-pipeline.md
++++ b/core/aidlc-common/stages/construction/ci-pipeline.md
+@@ -52,10 +52,10 @@ When code-generation or build-and-test did not run for this intent (a stage the
+ ### Step 2: Generate Clarifying Questions
+ 
+ Create `<record>/construction/ci-pipeline/ci-pipeline-questions.md` with questions:
+-- What CI tool is in use (CodePipeline, CodeBuild, GitHub Actions, Jenkins)?
++- What CI tool is in use (Cloud Build, GitHub Actions, Jenkins)?
+ - What is the branch strategy?
+ - What quality gates are required before merge?
+-- What artifact repositories are used (ECR, CodeArtifact, S3)?
++- What artifact repositories are used (Artifact Registry, Cloud Storage)?
+ 
+ Follow stage-protocol.md question flow.
+ 
+@@ -65,7 +65,7 @@ Validate CI choices against existing infrastructure and team capabilities.
+ 
+ ### Step 4: Generate Artifacts
+ 
+-Create CI pipeline configuration (buildspec.yml, workflow YAML, or equivalent), quality gate definitions, and artifact repository configuration.
++Create CI pipeline configuration (cloudbuild.yaml, workflow YAML, or equivalent), quality gate definitions, and artifact repository configuration.
+ 
+ ### Step 5: Phase Boundary Verification
+ 

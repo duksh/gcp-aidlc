@@ -1,0 +1,13 @@
+diff --git a/core/aidlc-common/stages/operation/incident-response.md b/core/aidlc-common/stages/operation/incident-response.md
+index fd30539..459046e 100644
+--- a/core/aidlc-common/stages/operation/incident-response.md
++++ b/core/aidlc-common/stages/operation/incident-response.md
+@@ -59,7 +59,7 @@ Follow stage-protocol.md question flow.
+ 
+ ### Step 3: Generate Artifacts
+ 
+-Create SSM Automation runbook library, incident response plan (integrated with AWS Incident Manager), escalation matrix, automated remediation documents, disaster recovery procedures, and AWS Backup configuration.
++Create runbook library (written steps, with Workflows or Cloud Run jobs for the steps that are safe to automate), incident response plan (Cloud Monitoring alerts sent through notification channels to the team's on-call tool, such as PagerDuty; Google Cloud has no on-call or incident management product of its own), escalation matrix, automated remediation definitions, disaster recovery procedures, and backup configuration (Backup and DR Service, plus each database's own backups).
+ 
+ ### Step 4: Completion Handoff
+ 

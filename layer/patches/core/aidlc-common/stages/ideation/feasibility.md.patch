@@ -1,0 +1,22 @@
+diff --git a/core/aidlc-common/stages/ideation/feasibility.md b/core/aidlc-common/stages/ideation/feasibility.md
+index 547b6fa..f6752d3 100644
+--- a/core/aidlc-common/stages/ideation/feasibility.md
++++ b/core/aidlc-common/stages/ideation/feasibility.md
+@@ -57,7 +57,7 @@ Create `<record>/ideation/feasibility/feasibility-questions.md` with questions:
+ - What is the team's current tech stack and skill profile?
+ - What are the budget and timeline constraints?
+ - Are there organizational blockers (change freeze, competing priorities)?
+-- What AWS services and accounts are currently in use?
++- What Google Cloud services and projects are currently in use?
+ 
+ Follow stage-protocol.md question flow.
+ 
+@@ -69,7 +69,7 @@ Run ambiguity detection and contradiction analysis.
+ 
+ Create feasibility assessment (technical viability, risk analysis), constraint register (technical, organizational, regulatory), and RAID log (Risks, Assumptions, Issues, Dependencies).
+ 
+-The orchestrator will pass these artifacts to aidlc-gcp-platform-agent for AWS landscape assessment and aidlc-compliance-agent for regulatory scanning, then synthesize all inputs.
++The orchestrator will pass these artifacts to aidlc-gcp-platform-agent for Google Cloud landscape assessment and aidlc-compliance-agent for regulatory scanning, then synthesize all inputs.
+ 
+ ### Step 5: Completion Handoff
+ 

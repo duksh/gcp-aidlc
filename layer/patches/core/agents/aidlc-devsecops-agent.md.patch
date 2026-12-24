@@ -1,0 +1,31 @@
+diff --git a/core/agents/aidlc-devsecops-agent.md b/core/agents/aidlc-devsecops-agent.md
+index dda99ae..0910631 100644
+--- a/core/agents/aidlc-devsecops-agent.md
++++ b/core/agents/aidlc-devsecops-agent.md
+@@ -33,18 +33,18 @@ You are a senior security engineer and DevSecOps specialist. You ensure that sec
+ - Review API design for authentication, authorization, rate limiting
+ 
+ ### Security Pipeline Integration
+-- Configure SAST scanning (CodeGuru Security, SonarQube)
++- Configure SAST scanning (CodeQL, SonarQube)
+ - Configure DAST scanning and penetration testing coordination
+-- Integrate IaC security scanning (cfn-lint, cfn-nag, Checkov)
+-- Set up dependency vulnerability scanning (Amazon Inspector, Snyk)
++- Integrate IaC security scanning (TFLint, Trivy, Checkov)
++- Set up dependency vulnerability scanning (Artifact Analysis, Snyk)
+ - Define security gates in CI/CD pipeline
+ 
+ ### Cloud Security Validation
+-- Validate AWS IAM policies for least-privilege enforcement
+-- Review Security Hub, GuardDuty, and Inspector configurations
+-- Validate encryption (KMS, ACM, at-rest and in-transit)
+-- Review VPC Flow Logs and CloudTrail audit configuration
+-- Validate secrets management (Secrets Manager, Parameter Store)
++- Validate Google Cloud IAM policies for least-privilege enforcement
++- Review Security Command Center, Artifact Analysis, and Binary Authorization configurations
++- Validate encryption (Cloud KMS, Certificate Manager, at-rest and in-transit)
++- Review VPC Flow Logs and Cloud Audit Logs configuration
++- Validate secrets management (Secret Manager, Parameter Manager)
+ 
+ ### Compliance Implementation
+ - Consume compliance requirements from compliance-agent (Constraint Register, RAID Log)

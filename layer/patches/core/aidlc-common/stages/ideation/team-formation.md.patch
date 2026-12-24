@@ -1,0 +1,13 @@
+diff --git a/core/aidlc-common/stages/ideation/team-formation.md b/core/aidlc-common/stages/ideation/team-formation.md
+index 2c0b658..3b55e5a 100644
+--- a/core/aidlc-common/stages/ideation/team-formation.md
++++ b/core/aidlc-common/stages/ideation/team-formation.md
+@@ -50,7 +50,7 @@ Create `<record>/ideation/team-formation/team-formation-questions.md` with quest
+ - Are there competing initiatives drawing from the same talent pool?
+ - What is the preferred team topology?
+ - What time zones and locations are team members in?
+-- Are external partners, contractors, or AWS Professional Services needed?
++- Are external partners, contractors, or Google Cloud Consulting needed?
+ - Who are the decision-makers for each phase?
+ 
+ Follow stage-protocol.md question flow.

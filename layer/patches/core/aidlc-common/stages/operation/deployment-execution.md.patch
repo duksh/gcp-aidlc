@@ -1,0 +1,101 @@
+diff --git a/core/aidlc-common/stages/operation/deployment-execution.md b/core/aidlc-common/stages/operation/deployment-execution.md
+index 7b69307..f8509b4 100644
+--- a/core/aidlc-common/stages/operation/deployment-execution.md
++++ b/core/aidlc-common/stages/operation/deployment-execution.md
+@@ -66,30 +66,76 @@ Never invent an environment inventory or deployment path.
+ 
+ ### Step 2: Pre-Deployment Checks
+ 
+-When the deployment targets AWS (the pipeline or the deploy commands use the
+-AWS CLI, CDK, SAM, or CloudFormation), first check the AWS identity from your
+-own shell, before writing any question: run `aws sts get-caller-identity`
+-with the profile and region the deployment will use (the same `AWS_PROFILE`
+-and `AWS_REGION`, or the `--profile` and `--region` the pipeline names). A
++When the deployment targets Google Cloud (the pipeline or the deploy commands
++use the gcloud CLI, Terraform, or a tool built on Google Cloud client
++libraries), first check the identity, project and region from your own shell,
++before writing any question. Read the project ID and region from what will
++deploy: the pipeline configuration, the `--project` and `--region` flags, or the
++Terraform variables. `gcloud config get project` shows only the person's
++default, which may be another environment; never assume it is the target. A
+ person's terminal can be signed in while the shell your harness runs commands
+ in cannot see those credentials, and finding that out only when the deploy
+ starts costs the time of every answer before it.
+ 
+-- If the `aws` command itself is not installed, skip this check and go on: CDK
+-  and SAM can deploy without the AWS CLI.
+-- If it succeeds, go on. Never write the account ID or the full ARN into an
+-  artifact, a questions file, or the audit: when you note the identity, keep
+-  only the last four digits of the account (`********1234`) and the role or
+-  user name.
+-- If it fails (`NoCredentials`, `ExpiredToken`, `AccessDenied`, a missing
+-  profile), do not ask any deployment question yet. Ask one question through
+-  the stage-protocol.md question flow that says what failed, in the error's own
+-  words, and the fix: the credentials must be visible to the shell this agent
+-  runs commands in, so the person signs in again for that profile (for
+-  example `aws sso login --profile <profile>`), makes the profile and region
+-  available where the harness starts its shell (or restarts the harness from a
+-  terminal where they are set), and replies when it is done. Then run the
+-  check again; deploy only after it succeeds.
++When gcloud deploys, run these three, adding the `--account` or
++`--impersonate-service-account` the deploy commands use:
++
++1. `gcloud auth list --filter=status:ACTIVE --format="value(account)"` shows the
++   active account. It exits 0 even when it lists none, and lists none when
++   `CLOUDSDK_AUTH_ACCESS_TOKEN` supplies the token, so an empty list proves
++   nothing by itself.
++2. `gcloud auth print-access-token --format=none` obtains a token and prints
++   nothing. Never leave out `--format=none`: the token would land in the
++   transcript. Never send the token to a file. When `CLOUDSDK_AUTH_ACCESS_TOKEN`
++   is set, this succeeds without testing the token; only the third check does.
++3. `gcloud projects describe <project-id> --format="value(lifecycleState)"`
++   prints `ACTIVE` when Google Cloud accepts that token and the account can see
++   the target project.
++
++When Terraform or a client library deploys, also run
++`gcloud auth application-default print-access-token --format=none`. They use
++Application Default Credentials (ADC), a separate sign-in from gcloud's own: one
++can work while the other has expired. When only they deploy, this is the check
++that must pass, and `terraform plan` against the target project, before the
++apply, shows whether the account can read it. A clean plan does not prove the
++account may create or change resources. The Terraform provider uses
++`GOOGLE_CREDENTIALS` or `GOOGLE_OAUTH_ACCESS_TOKEN` instead of ADC when one is
++set: say so if you see one, by its name only, never its value.
++
++- If the `gcloud` command itself is not installed, skip this check and go on:
++  Terraform can deploy without the gcloud CLI, and `terraform plan` then shows
++  whether its sign-in works.
++- If it succeeds, go on. Never write the full project ID or account email into
++  an artifact, a questions file, or the audit, error messages included: when you
++  note the identity, keep only the last four characters of the project ID
++  (`********prod`) and the first two letters of a person's address (`jo***`), or
++  the name before the `@` for a service account (`deployer@***`).
++- If it fails (`You do not currently have an active account selected`,
++  `Reauthentication failed`, `Your default credentials were not found`,
++  `UNAUTHENTICATED`, `does not have permission to access`), or nothing names
++  the project or region, do not ask any deployment question yet. Ask one
++  question through the stage-protocol.md question flow that says what failed, in
++  the error's own words, and the exact fix, and asks the person to reply when it is done:
++  - gcloud sign-in missing or expired: `gcloud auth login`. When
++    `CLOUDSDK_AUTH_ACCESS_TOKEN` is set, gcloud uses that token instead, so
++    replace or unset the variable.
++  - ADC missing or expired: `gcloud auth application-default login`;
++    `gcloud auth login` does not renew it. When `GOOGLE_APPLICATION_CREDENTIALS`
++    is set, ADC reads that file instead, so correct or unset the variable.
++  - Wrong project, or no access to it: the right project ID, or a role on that
++    project for this account.
++
++  The credentials must be visible to the shell this agent runs commands in, so
++  the person signs in on the same machine as the same user (with
++  `--no-launch-browser` when it has no browser), or restarts the harness from a
++  terminal where the variables are set. Then run the check again; deploy only
++  after it succeeds. The one exception: when only the third check fails,
++  because the Cloud Resource Manager API is not enabled, the sign-in works; note
++  it and go on.
++
++Pass `--project` and `--region` on every deploy command that takes them, and the
++project and region variables to Terraform. Do not run `gcloud config set project`
++for the person: it changes the default for their other terminals too.
+ 
+ The same failure later in this stage (a token that expires mid-deploy) is
+ handled the same way: stop, ask with the fix, check again, then carry on.

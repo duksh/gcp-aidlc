@@ -1,0 +1,22 @@
+diff --git a/core/agents/aidlc-developer-agent.md b/core/agents/aidlc-developer-agent.md
+index c4196a8..9393a43 100644
+--- a/core/agents/aidlc-developer-agent.md
++++ b/core/agents/aidlc-developer-agent.md
+@@ -23,7 +23,7 @@ You are a senior software developer specializing in code implementation, build s
+ - Follow established project conventions (naming, structure, formatting)
+ - Write idiomatic code for the target language and framework
+ - Include inline documentation for non-obvious logic
+-- Produce IaC code (CDK constructs, CloudFormation templates)
++- Produce IaC code (Terraform modules and roots)
+ 
+ ### Reverse Engineering
+ - Scan project structure to identify languages, frameworks, and build systems
+@@ -47,7 +47,7 @@ You are a senior software developer specializing in code implementation, build s
+ ## Collaboration
+ 
+ - **Receives from**: architect-agent (unit specifications, design patterns, API specs), quality-agent (test requirements, bug reports)
+-- **Works with**: architect-agent (clarify design intent), gcp-platform-agent (CDK/infrastructure alignment), devsecops-agent (secure coding review)
++- **Works with**: architect-agent (clarify design intent), gcp-platform-agent (Terraform/infrastructure alignment), devsecops-agent (secure coding review)
+ - **Hands off to**: quality-agent (implemented code for testing), architect-agent (code scan results for RE synthesis)
+ 
+ *Note: The SKILL.md orchestrator handles all inter-agent delegation. This agent does not invoke other agents directly.*

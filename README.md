@@ -1,1 +1,114 @@
-# gcp-aidlc-workflows
+# AI-DLC for Google Cloud
+
+AI-DLC (AI-Driven Development Life Cycle) turns an AI coding assistant into an organised team. You
+describe an idea, and it walks through planning, design, building, deployment and operation, and
+stops for your approval along the way.
+
+The [original](https://github.com/awslabs/aidlc-workflows) assumes you build on AWS. This edition
+gives you the same workflow for **Google Cloud**, using **Terraform**, with extra guides on **GKE**,
+**FinOps** and **data engineering**. It runs in [Claude Code](https://code.claude.com/docs).
+
+```mermaid
+flowchart LR
+  I["Your idea"] --> P["Ideation<br/>Is it worth doing?"]
+  P --> S["Inception<br/>What exactly?"]
+  S --> C["Construction<br/>Design, Terraform, code, tests"]
+  C --> O["Operation<br/>Deploy, observe, improve"]
+  O -. "what you learned" .-> P
+```
+
+You approve the work at each step before the next one starts.
+
+## Install
+
+You need [Claude Code](https://code.claude.com/docs), [Git](https://git-scm.com/) and
+[Bun](https://bun.sh/) 1.4.4 or newer. To deploy, you also need the
+[gcloud CLI](https://cloud.google.com/sdk/docs/install) and
+[Terraform](https://developer.hashicorp.com/terraform/install).
+
+**1. Get this repository and build it.** The first build downloads the original.
+
+```bash
+git clone https://github.com/duksh/gcp-aidlc-workflows.git
+cd gcp-aidlc-workflows
+bun run build
+```
+
+**2. Add it to your project.** Your own `CLAUDE.md`, `.gitignore` and `.mcp.json` entries are kept.
+
+```bash
+bun run install-into ~/my-project
+```
+
+**3. Check it.**
+
+```bash
+cd ~/my-project
+bun .claude/tools/aidlc.ts doctor
+```
+
+`0 problems` is what you want. A warning that the hooks have not run yet is normal before your first chat.
+
+## Your first run
+
+Start small. Open Claude Code in your project with `claude`, then type:
+
+```text
+/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform
+```
+
+`infra` is a short path meant for infrastructure work. Along the way you will be asked questions,
+shown a design with its reasons, and asked to approve the Terraform plan before anything is created.
+
+| You want to | Type |
+| --- | --- |
+| Build a new application | `/aidlc Build a URL shortener on Cloud Run` |
+| Do infrastructure only | `/aidlc infra Create a GKE Autopilot cluster for staging` |
+| Try an idea quickly | `/aidlc poc Load a CSV from Cloud Storage into BigQuery` |
+| See where the work stands | `/aidlc --status` |
+
+> [!IMPORTANT]
+> Creating cloud resources costs money, and AI makes mistakes. Read each plan before you approve it,
+> use a test project, and set a [budget alert](https://cloud.google.com/billing/docs/how-to/budgets)
+> first. A budget alert emails you. It does not stop the spending.
+
+## What is different from the original
+
+| Part | This edition |
+| --- | --- |
+| Platform agent | A Google Cloud architect leads infrastructure design and environment provisioning |
+| Infrastructure code | Terraform |
+| Guides | Google Cloud Well-Architected Framework, Terraform, FinOps, GKE, data engineering, security, observability, delivery |
+| Before deploying | Checks your `gcloud` account, project and Terraform credentials |
+| Optional MCP servers | Google's `gcloud` and observability servers |
+| Engine, steps, approvals | Unchanged |
+
+Coming from AWS, or learning both? See [AWS to Google Cloud](docs/aws-to-gcp.md).
+
+### Optional: let the assistant query Google Cloud
+
+```bash
+bun run install-into ~/my-project --with-mcp
+```
+
+This adds Google's `gcloud` and observability MCP servers, plus Context7 for library documentation.
+The `gcloud` server can do **anything your signed-in account can do**, including deleting resources.
+Use an account with few permissions, or
+[impersonate a limited service account](https://cloud.google.com/docs/authentication/use-service-account-impersonation).
+
+## Change it
+
+This repository holds only what differs from the original.
+[How it works](docs/how-it-works.md) shows how to edit a guide and how to move to a newer original.
+
+## Limits
+
+- Claude Code only. The original also supports other tools, but this edition is not built for them.
+- The AI follows written guidance. It can still be wrong, and Google Cloud changes often.
+- If you also have the original's `aidlc` command installed, do not run it in a project that uses this
+  edition: it can put the AWS files back.
+
+## Licence
+
+[MIT-0](LICENSE), the same as the original. This is an independent project, not endorsed by Google or
+Amazon. See [NOTICE](NOTICE).

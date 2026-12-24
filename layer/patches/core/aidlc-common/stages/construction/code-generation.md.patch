@@ -1,0 +1,25 @@
+diff --git a/core/aidlc-common/stages/construction/code-generation.md b/core/aidlc-common/stages/construction/code-generation.md
+index 6b16a95..8f9f880 100644
+--- a/core/aidlc-common/stages/construction/code-generation.md
++++ b/core/aidlc-common/stages/construction/code-generation.md
+@@ -152,14 +152,15 @@ When the deliverable is infrastructure-as-code (always in the `infra` scope),
+ this stage writes the IaC, under the same Plan Approval as application code:
+ Infrastructure Design only describes it, and Environment Provisioning
+ provisions from what this stage wrote. The plan's implementation steps are the
+-IaC changes themselves (CDK constructs, Terraform modules or roots,
+-CloudFormation templates, IAM policies, dashboards, and alarms), derived from
++IaC changes themselves (Terraform modules or roots, IAM policies, dashboards,
++and alarms), derived from
+ Infrastructure Design's `infrastructure-specification.md` and
+ `monitoring-design.md`; with no user stories, map each step to the requirement
+-or NFR it implements. Its tests are the IaC's own executable checks, such as CDK
+-assertion tests, `terraform test`, or policy-as-code rules, run by the
++or NFR it implements. Its tests are the IaC's own executable checks, such as
++`terraform test` (with `command = plan` or `mock_provider`: its run blocks create
++real resources by default) or policy-as-code rules, run by the
+ unit-scoped command in `unit-test-instructions.md`. Static checks
+-(`terraform fmt -check` and `terraform validate`, `cdk synth`, `cfn-lint`) are
++(`terraform fmt -check` and `terraform validate`) are
+ build steps that Build and Test runs. When the IaC language has no line-coverage
+ tool, say so in the plan rather than reporting a figure. Never apply or deploy
+ from this stage.

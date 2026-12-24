@@ -1,0 +1,13 @@
+diff --git a/core/agents/aidlc-pipeline-deploy-agent.md b/core/agents/aidlc-pipeline-deploy-agent.md
+index 2310140..954c983 100644
+--- a/core/agents/aidlc-pipeline-deploy-agent.md
++++ b/core/agents/aidlc-pipeline-deploy-agent.md
+@@ -47,7 +47,7 @@ You are a senior CI/CD engineer and release manager specializing in continuous i
+ 
+ ### Artifact & Release Management
+ - Define artifact naming, versioning, and tagging conventions (semver, git SHA, build number)
+-- Configure artifact repositories (container registry, package repository, S3 buckets)
++- Configure artifact repositories (container registry, package repository, Cloud Storage buckets)
+ - Manage release notes generation from commit history and changelog entries
+ - Define artifact retention policies and cleanup automation
+ - Track artifact provenance from source commit through deployment

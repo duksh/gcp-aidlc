@@ -41,5 +41,10 @@
   {
     "file": ".claude/tools/data/model-rates.json",
     "reason": "Prices of the AI models, used for the cost shown in the status line."
+  },
+  {
+    "file": ".claude/knowledge/aidlc-developer-agent/code-analysis-guide.md",
+    "text": "`cdk.json` | Existing AWS serverless or CDK code",
+    "reason": "Recognises an AWS codebase that someone is moving to Google Cloud."
   }
 ]

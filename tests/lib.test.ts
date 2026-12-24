@@ -100,7 +100,7 @@ describe("leak check", () => {
   test("does not flag Google Cloud terms or ordinary words", () => {
     put(
       "out/a.md",
-      "Cloud KMS, Secret Manager, a secrets manager, IAM, Cloud Run\nWell-Architected Framework\npython lambda x: x\nSam inspects the laws and flaws\n",
+      "Cloud KMS, Secret Manager, a secrets manager, IAM, Cloud Run\nWell-Architected Framework\npython lambda x: x\nSam inspects the laws and flaws\nTAM, SAM and SOM size a market\n",
     );
     expect(findLeaks(at("out"), []).leaks).toEqual([]);
   });

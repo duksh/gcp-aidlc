@@ -1,0 +1,13 @@
+diff --git a/core/aidlc-common/stages/operation/feedback-optimization.md b/core/aidlc-common/stages/operation/feedback-optimization.md
+index 5e1d5d2..bf878e0 100644
+--- a/core/aidlc-common/stages/operation/feedback-optimization.md
++++ b/core/aidlc-common/stages/operation/feedback-optimization.md
+@@ -68,7 +68,7 @@ Follow stage-protocol.md question flow.
+ 
+ ### Step 3: Generate Artifacts
+ 
+-Create SLO compliance report, AWS Cost Explorer analysis & optimization recommendations, AWS Config drift detection report, Trusted Advisor recommendations review, operational insights & improvement proposals, and feedback loop document (inputs to next Ideation cycle).
++Create SLO compliance report, cost analysis from the Cloud Billing export to BigQuery & optimization recommendations, drift report (`terraform plan -detailed-exitcode` for what Terraform manages, Cloud Asset Inventory for what it does not), Recommender and FinOps hub recommendations review, operational insights & improvement proposals, and feedback loop document (inputs to next Ideation cycle).
+ 
+ ### Step 4: Completion Handoff
+ 

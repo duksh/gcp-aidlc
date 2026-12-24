@@ -224,7 +224,7 @@ const ANY_CASE = [
   "cfn[-_]\\w+",
 ];
 const EXACT = [
-  "CDK", "cdk", "Lambda", "S3", "EC2", "ECS", "EKS", "ECR", "RDS", "SQS", "SNS", "SSM", "SAM", "ALB", "NLB", "EBS",
+  "CDK", "cdk", "Lambda", "S3", "EC2", "ECS", "EKS", "ECR", "RDS", "SQS", "SNS", "SSM", "SAM (?:CLI|template|deploy)", "ALB", "NLB", "EBS",
   "EFS", "IRSA", "ARNs?", "AZs?", "Aurora", "Athena", "Kinesis", "AppConfig", "Evidently", "Macie",
   "Security Hub", "Secrets Manager",
 ];

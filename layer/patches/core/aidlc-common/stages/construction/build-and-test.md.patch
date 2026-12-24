@@ -1,0 +1,22 @@
+diff --git a/core/aidlc-common/stages/construction/build-and-test.md b/core/aidlc-common/stages/construction/build-and-test.md
+index fa747ba..35906a8 100644
+--- a/core/aidlc-common/stages/construction/build-and-test.md
++++ b/core/aidlc-common/stages/construction/build-and-test.md
+@@ -93,7 +93,7 @@ Create `<record>/construction/build-and-test/build-instructions.md`:
+ - Build verification steps
+ - For infrastructure-as-code, the static checks for each changed IaC root or
+   app: format and validation (for example `terraform fmt -check` and
+-  `terraform validate`, `cdk synth`, `cfn-lint`), plus any policy-as-code
++  `terraform validate`), plus any policy-as-code
+   rules the project runs
+ - Troubleshooting common build issues
+ 
+@@ -198,7 +198,7 @@ Attempt to execute the build and test commands documented in the instruction fil
+    successful stage result. If no later owning stage is scheduled, the target
+    is `Unverified`, not deferred successfully.
+    For infrastructure-as-code, a preview of the change against real
+-   environments (`terraform plan`, `cdk diff`, a CloudFormation change set) is
++   environments (`terraform plan`) is
+    such a check when it needs cloud credentials or remote state: Environment
+    Provisioning owns it when the plan runs that stage. Never apply or deploy
+    from this stage.
