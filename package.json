@@ -1,0 +1,16 @@
+{
+  "name": "gcp-aidlc-workflows",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT-0",
+  "description": "AI-DLC for Google Cloud: a GCP layer over awslabs/aidlc-workflows",
+  "engines": { "bun": ">=1.4.4" },
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "edit": "bun scripts/build.ts --edit",
+    "save-layer": "bun scripts/save-layer.ts",
+    "install-into": "bun scripts/install.ts",
+    "test": "bun test tests"
+  }
+}

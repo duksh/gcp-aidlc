@@ -1,0 +1,37 @@
+diff --git a/harness/claude/.mcp.json b/harness/claude/.mcp.json
+index a402fc2..c661cc5 100644
+--- a/harness/claude/.mcp.json
++++ b/harness/claude/.mcp.json
+@@ -7,26 +7,13 @@
+         "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"
+       }
+     },
+-    "aws-mcp": {
+-      "command": "uvx",
+-      "args": [
+-        "mcp-proxy-for-aws@latest",
+-        "https://aws-mcp.us-east-1.api.aws/mcp",
+-        "--metadata",
+-        "AWS_REGION=us-east-1"
+-      ]
++    "gcloud": {
++      "command": "npx",
++      "args": ["-y", "@google-cloud/gcloud-mcp@0.5.3"]
+     },
+-    "aws-pricing": {
+-      "command": "uvx",
+-      "args": ["awslabs.aws-pricing-mcp-server@latest"]
+-    },
+-    "aws-iac": {
+-      "command": "uvx",
+-      "args": ["awslabs.aws-iac-mcp-server@latest"]
+-    },
+-    "aws-serverless": {
+-      "command": "uvx",
+-      "args": ["awslabs.aws-serverless-mcp-server@latest"]
++    "gcp-observability": {
++      "command": "npx",
++      "args": ["-y", "@google-cloud/observability-mcp@0.2.3"]
+     }
+   }
+ }

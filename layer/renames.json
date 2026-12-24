@@ -1,0 +1,16 @@
+{
+  "paths": [
+    ["core/agents/aidlc-aws-platform-agent.md", "core/agents/aidlc-gcp-platform-agent.md"],
+    ["core/knowledge/aidlc-aws-platform-agent", "core/knowledge/aidlc-gcp-platform-agent"],
+    [
+      "core/knowledge/aidlc-gcp-platform-agent/cdk-best-practices.md",
+      "core/knowledge/aidlc-gcp-platform-agent/terraform-best-practices.md"
+    ]
+  ],
+  "textIn": ["core", "harness/claude"],
+  "text": [
+    ["aws-platform", "gcp-platform"],
+    ["AWS Platform Agent", "GCP Platform Agent"],
+    ["\"aws platform\"", "\"gcp platform\""]
+  ]
+}

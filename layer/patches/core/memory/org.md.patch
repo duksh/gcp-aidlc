@@ -1,0 +1,13 @@
+diff --git a/core/memory/org.md b/core/memory/org.md
+index 5db234b..5d99e3a 100644
+--- a/core/memory/org.md
++++ b/core/memory/org.md
+@@ -99,7 +99,7 @@ Affirm a stricter posture in `team.md` if the team commits to one.
+ 
+ We **deploy on merge** to staging environments. Production deploys gate
+ on a separate manual approval — typically tech lead + product owner
+-sign-off in CodePipeline or a CD platform's environment protection.
++sign-off in Cloud Deploy or a CD platform's environment protection.
+ 
+ Teams that have invested in test coverage and observability sometimes
+ graduate to continuous deployment to production (every commit

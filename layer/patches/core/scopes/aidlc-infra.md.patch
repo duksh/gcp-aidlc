@@ -1,0 +1,13 @@
+diff --git a/core/scopes/aidlc-infra.md b/core/scopes/aidlc-infra.md
+index 26e15a7..845332e 100644
+--- a/core/scopes/aidlc-infra.md
++++ b/core/scopes/aidlc-infra.md
+@@ -35,7 +35,7 @@ operation stages (deployment-pipeline, environment-provisioning,
+ deployment-execution, observability-setup) plus the NFR and
+ infrastructure design that feed them are EXECUTE.
+ 
+-The IaC itself (CDK, Terraform, CloudFormation) is code, so code-generation
++The IaC itself (Terraform) is code, so code-generation
+ writes it, under the person's Plan Approval, from the infrastructure design.
+ It runs as one zero-Unit pass because units-generation is skipped.
+ build-and-test then runs the IaC's static checks and tests. Infrastructure

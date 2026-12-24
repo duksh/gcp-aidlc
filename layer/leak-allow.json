@@ -1,0 +1,45 @@
+[
+  {
+    "file": "**/*.ts",
+    "reason": "Engine code. Its AWS words are the model-provider setup for Amazon Bedrock, patterns that hide AWS keys in logs, and comments. None of it is guidance about what to build."
+  },
+  {
+    "file": ".claude/tools/data/aidlc-projection.json",
+    "text": "\"aws-mcp\"",
+    "reason": "Names an MCP server of the AWS edition, so that installing over that edition can remove it."
+  },
+  {
+    "file": ".claude/tools/data/aidlc-projection.json",
+    "text": "\"aws-pricing\"",
+    "reason": "Names an MCP server of the AWS edition, so that installing over that edition can remove it."
+  },
+  {
+    "file": ".claude/tools/data/aidlc-projection.json",
+    "text": "\"aws-iac\"",
+    "reason": "Names an MCP server of the AWS edition, so that installing over that edition can remove it."
+  },
+  {
+    "file": ".claude/tools/data/aidlc-projection.json",
+    "text": "\"aws-serverless\"",
+    "reason": "Names an MCP server of the AWS edition, so that installing over that edition can remove it."
+  },
+  {
+    "file": "**",
+    "text": "AWS_AIDLC_DEFAULT_SCOPE",
+    "reason": "The engine's name for the default workflow profile. It has nothing to do with an AWS account."
+  },
+  {
+    "file": "**",
+    "text": "awslabs.github.io/aidlc-workflows",
+    "reason": "Links to the original's documentation of the method."
+  },
+  {
+    "file": "**",
+    "text": "github.com/awslabs/aidlc-workflows",
+    "reason": "Links to the original's issues."
+  },
+  {
+    "file": ".claude/tools/data/model-rates.json",
+    "reason": "Prices of the AI models, used for the cost shown in the status line."
+  }
+]
