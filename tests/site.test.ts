@@ -38,7 +38,7 @@ test("counts the steps the engine really runs", () => {
 
 test("agrees with the AWS guide", () => {
   const guide = readFileSync(join(ROOT, "docs/aws-to-gcp.md"), "utf-8");
-  const rows = [...html.matchAll(/<th scope="row">([^<]+)<\/th><td data-cloud="AWS">([^<]+)<\/td><td data-cloud="Google Cloud">([^<]+)</g)];
+  const rows = [...html.matchAll(/<th scope="row">([^<]+)<\/th><td data-label="AWS">([^<]+)<\/td><td data-label="Google Cloud">([^<]+)</g)];
   expect(rows.length).toBeGreaterThan(0);
   for (const [, job, aws, google] of rows) expect(guide).toContain(`| ${job} | ${aws} | ${google} |`);
 });
@@ -50,4 +50,17 @@ test("has no broken links to its own sections, files or repository", () => {
   for (const file of files) expect([file, existsSync(join(ROOT, "site", file))]).toEqual([file, true]);
   for (const file of all(new RegExp(`${REPO}/blob/main/([^"]+)"`, "g"))) expect([file, existsSync(join(ROOT, file))]).toEqual([file, true]);
   for (const repo of all(/(https:\/\/github\.com\/duksh\/[\w-]+)/g)) expect(repo).toBe(REPO);
+});
+
+test("the break-even example adds up, and FiceCal opens with the same numbers", () => {
+  const link = html.match(/duksh\.github\.io\/ficecal\/#\/start\?([^"]+)"/)?.[1].replaceAll("&amp;", "&");
+  const given = (key: string) => Number(new URLSearchParams(link).get(key));
+  const designs = [...html.matchAll(/<th scope="row">Design [AB]<\/th><td[^>]*>\$(\d+)<\/td><td[^>]*>(\d+)<\/td><td[^>]*>\$(\d+) (profit|loss)</g)];
+  expect(designs).toHaveLength(2);
+  expect(given("cloud")).toBe(Number(designs[0][1]));
+  for (const [, cloud, breakEven, amount, result] of designs) {
+    const margin = given("price") - given("other") - Number(cloud);
+    expect(given("fixed") / margin).toBe(Number(breakEven));
+    expect(given("customers") * margin - given("fixed")).toBe(result === "profit" ? Number(amount) : -Number(amount));
+  }
 });

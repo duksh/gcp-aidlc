@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# One run at a time per branch, so an older run cannot publish over a newer one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -25,7 +30,7 @@ jobs:
           path: site
 
   publish-page:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.repository == 'duksh/gcp-aidlc'
     needs: build-and-test
     runs-on: ubuntu-latest
     permissions:

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI-DLC for Google Cloud: AI plans it, you approve it</title>
-<meta name="description" content="Free, open source workflow that makes your AI coding assistant plan, design and build on Google Cloud with Terraform, and ask you before it creates anything.">
+<meta name="description" content="Free, open source workflow that makes your AI coding assistant plan, design and build on Google Cloud with Terraform, and ask you before it applies a plan.">
 <link rel="canonical" href="https://duksh.github.io/gcp-aidlc/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="A Terraform plan that ends with the question: apply this plan, or stop?">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"AI-DLC for Google Cloud","description":"A workflow that makes AI coding assistants plan, design and build on Google Cloud with Terraform, and ask before creating resources.","url":"https://duksh.github.io/gcp-aidlc/","codeRepository":"https://github.com/duksh/gcp-aidlc","license":"https://spdx.org/licenses/MIT-0.html","isBasedOn":"https://github.com/awslabs/aidlc-workflows"}
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"AI-DLC for Google Cloud","description":"A workflow that makes AI coding assistants plan, design and build on Google Cloud with Terraform, and ask before applying a plan.","url":"https://duksh.github.io/gcp-aidlc/","codeRepository":"https://github.com/duksh/gcp-aidlc","license":"https://spdx.org/licenses/MIT-0.html","isBasedOn":"https://github.com/awslabs/aidlc-workflows"}
 </script>
 <style>
   @font-face { font-family: Plex; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
@@ -60,7 +60,7 @@
   .muted { color: var(--muted); }
   .small { font-size: var(--t-small); line-height: 1.5; }
   .intro { margin-top: 16px; color: var(--muted); }
-  .skip { position: absolute; left: 24px; top: -64px; background: var(--ink); color: var(--bg); padding: 12px 16px; z-index: 1; }
+  .skip { position: absolute; left: 24px; top: -8rem; background: var(--ink); color: var(--bg); padding: 12px 16px; z-index: 1; }
   .skip:focus { top: 12px; color: var(--bg); }
 
   header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-top: 12px; padding-bottom: 12px; }
@@ -74,7 +74,7 @@
   .hero .wrap { display: grid; gap: 48px; }
   .lead { margin-top: 24px; font-size: var(--t-lead); line-height: 1.5; color: var(--muted); }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin: 32px 0 24px; }
-  .button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 4px; background: var(--primary); color: var(--on-primary); font-weight: 600; text-decoration: none; }
+  .button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid transparent; border-radius: 4px; background: var(--primary); color: var(--on-primary); font-weight: 600; text-decoration: none; }
   .button:hover { background: var(--primary-hover); color: var(--on-primary); }
   .quiet { display: inline-flex; align-items: center; min-height: 48px; }
   @media (min-width: 960px) {
@@ -90,7 +90,7 @@
   .plan .ask { border-bottom: 1px solid var(--line); color: var(--muted); }
   .plan ul { list-style: none; margin: 0; overflow-wrap: anywhere; }
   .plan ul li { padding-left: 2ch; text-indent: -2ch; }
-  .plan ul li::before { content: "+ "; color: var(--primary); font-weight: 600; }
+  .plan ul li::before { content: "+\a0"; color: var(--primary); font-weight: 600; }
   .plan .sum { padding-top: 0; }
   .gate { border-left: 6px solid var(--gate); }
   .plan .gate { border-top: 1px solid var(--line); }
@@ -107,8 +107,8 @@
     .phases > li { display: flex; flex-direction: column; padding: 24px 24px 24px 0; }
     .phases > li + li { padding-left: 24px; }
     .phases .gate { position: absolute; right: 0; top: -14px; margin: 0; padding: 0; height: 25px; }
-    .phases .gate-label { position: absolute; right: 12px; top: -20px; white-space: nowrap; }
-    .phases { margin-top: 72px; }
+    .phases .gate-label { position: absolute; right: 12px; bottom: 22px; white-space: nowrap; }
+    .phases { margin-top: 4.5rem; }
   }
 
   .table { overflow-x: auto; margin-top: 32px; }
@@ -126,7 +126,8 @@
     .stack, .stack tbody, .stack tr, .stack th, .stack td { display: block; }
     .stack tr { padding: 16px 0; border-bottom: 1px solid var(--line); }
     .stack th, .stack td { padding: 2px 0; border: 0; overflow-wrap: anywhere; }
-    [data-cloud]::before { content: attr(data-cloud) ": "; color: var(--muted); }
+    [data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
+    .worth caption { display: block; padding-bottom: 8px; }
   }
 
   .guides { margin: 40px 0 0; }
@@ -150,6 +151,7 @@
   .cmd { position: relative; margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
   .cmd pre { margin: 0; padding: 14px 96px 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .copy { position: absolute; top: 4px; right: 4px; min-width: 76px; min-height: 44px; border: 0; border-radius: 4px; background: transparent; color: var(--primary); font: 600 var(--t-small)/1 var(--sans); cursor: pointer; }
+  .said { position: absolute; clip-path: inset(50%); }
   .copy:hover { background: var(--bg); }
   .for { margin-top: 12px; }
   .for .cmd { margin-top: 4px; }
@@ -165,6 +167,12 @@
   }
   @media (min-width: 900px) { .install { grid-template-columns: 1fr 2fr; gap: 48px; } }
 
+  .worth { display: grid; gap: 16px; }
+  .worth > * { min-width: 0; }
+  .worth .sum { margin-top: 12px; }
+  .worth tbody th, .worth tbody td { white-space: nowrap; }
+  @media (min-width: 900px) { .worth { grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; } .worth .table { margin-top: 0; } }
+
   .answers { margin-top: 32px; border-bottom: 1px solid var(--line); }
   details { border-top: 1px solid var(--line); }
   summary { padding: 16px 0; font-weight: 600; font-size: var(--t-h3); line-height: 1.3; cursor: pointer; }
@@ -175,6 +183,7 @@
   .close .actions { margin-bottom: 0; }
   footer { padding: 32px 0 48px; border-top: 1px solid var(--line); }
   footer p + p { margin-top: 8px; }
+  @media print { details::details-content { content-visibility: visible; block-size: auto; } }
 </style>
 </head>
 <body>
@@ -190,7 +199,7 @@
     <div class="wrap">
       <div>
         <h1>Your AI plans the cloud. You approve it before it’s built.</h1>
-        <p class="lead">AI-DLC gives your coding assistant a way of working: understand the idea, design it, write the Terraform, test it, deploy it. It stops for your approval along the way.</p>
+        <p class="lead">AI-DLC (AI-Driven Development Life Cycle) gives your coding assistant a way of working: understand the idea, design it, write the Terraform files that describe your cloud, test it, deploy it. It normally asks for your approval after each step.</p>
         <div class="actions"><a class="button" href="#install">Install it free</a><a class="quiet" href="https://github.com/duksh/gcp-aidlc">View on GitHub</a></div>
         <p class="small muted">Open source. For Google Antigravity, Claude Code, Codex, GitHub Copilot, Cursor and opencode.</p>
       </div>
@@ -202,10 +211,10 @@
             <li>google_sql_database.app</li>
             <li>google_sql_user.app</li>
           </ul>
-          <p class="sum">Plan: 3 to add, 0 to change, 0 to destroy.<br>Costs money while idle: the database instance.</p>
+          <p class="sum">Environment: staging.<br>3 to add, 0 to change, 0 to replace, 0 to destroy.<br>Costs money while idle: the database instance.</p>
           <div class="gate"><span class="gate-label">You approve</span><br>Apply this plan, or stop?<ol><li>Apply this plan</li><li>Stop</li></ol></div>
         </div>
-        <figcaption class="small muted">An example of what you see before anything is created.</figcaption>
+        <figcaption class="small muted">An example of the question you get after the design, code and test steps, before Terraform creates anything. Your wording will differ.</figcaption>
       </figure>
     </div>
   </div>
@@ -213,7 +222,7 @@
   <section id="how" aria-labelledby="how-h">
     <div class="wrap">
       <h2 id="how-h">From an idea to a running system, with you at the gates</h2>
-      <p class="intro">Think of building a house. You agree the drawings before anyone pours concrete. Here, each phase leaves documents you can read, question and change.</p>
+      <p class="intro">Think of building a house. You agree the drawings before anyone pours concrete. Here, each step leaves something you can read, then approve or send back. During construction you can let it carry on by itself.</p>
       <ol class="phases">
         <li><h3>Ideation</h3><p>Is it worth doing? What is in, and what is out?</p><p class="count small">7 steps</p><div class="gate"><span class="gate-label">You approve</span></div></li>
         <li><h3>Inception</h3><p>What exactly will it do? Requirements, user stories, a delivery plan.</p><p class="count small">9 steps</p><div class="gate"><span class="gate-label">You approve</span></div></li>
@@ -221,10 +230,10 @@
         <li><h3>Operation</h3><p>Deploy, watch it run, learn from it.</p><p class="count small">7 steps</p><div class="gate"><span class="gate-label">You approve</span></div></li>
       </ol>
       <h3 style="margin-top:48px">Small job? Take a shorter path</h3>
-      <p class="intro" style="margin-top:8px">Three setup steps run by themselves, which makes 33 in all. You rarely need every one.</p>
+      <p class="intro" style="margin-top:8px">There are 33 steps in all, three of them automatic setup. Steps that don’t fit your project are skipped. <code>poc</code> and <code>express</code> write code without asking you to approve the code plan first, and <code>poc</code> does not deploy.</p>
       <div class="table">
         <table class="stack">
-          <thead><tr><th scope="col">You want to</th><th scope="col">Type</th><th scope="col">It runs</th></tr></thead>
+          <thead><tr><th scope="col">You want to</th><th scope="col">Type</th><th scope="col">It runs at most</th></tr></thead>
           <tbody>
           <tr><th scope="row">Infrastructure only</th><td><code>/aidlc infra Create a GKE Autopilot cluster for staging</code></td><td class="steps"><span class="meter" style="--n:15" aria-hidden="true"></span> 15 of 33 steps</td></tr>
           <tr><th scope="row">Try an idea quickly</th><td><code>/aidlc poc Load a CSV from Cloud Storage into BigQuery</code></td><td class="steps"><span class="meter" style="--n:8" aria-hidden="true"></span> 8 of 33 steps</td></tr>
@@ -238,13 +247,13 @@
 
   <section id="guides" aria-labelledby="guides-h">
     <div class="wrap">
-      <h2 id="guides-h">It works from Google Cloud guides, not guesses</h2>
-      <p class="intro">A Google Cloud architect agent leads the infrastructure steps and reads these guides first. They are plain text, so you can read and edit them too.</p>
+      <h2 id="guides-h">It starts from written Google Cloud guides</h2>
+      <p class="intro">A Google Cloud architect agent designs the infrastructure and leads the step that creates it. It is told to read these guides first. They are plain text, so you can read and edit them too. The AI can still be wrong, so check what it proposes.</p>
       <dl class="guides">
-        <div><dt>GKE</dt><dd>Starts with a useful question: do you need Kubernetes, or would Cloud Run do? Then Autopilot or Standard, private nodes, upgrades, scaling and first checks when a Pod fails.</dd></div>
-        <div><dt>FinOps</dt><dd>Labels from day one, billing data in BigQuery, budgets, right-sizing, committed use discounts and a monthly checklist.</dd></div>
-        <div><dt>Data engineering</dt><dd>Batch or streaming, a Cloud Storage landing zone, BigQuery table design, data quality, and what to do about duplicate or late data.</dd></div>
-        <div><dt>Terraform</dt><dd>Module layout, remote state, least-privilege roles, secrets, tests, and pipelines that sign in without key files.</dd></div>
+        <div><dt>GKE</dt><dd>Google’s managed Kubernetes. Starts with a useful question: do you need Kubernetes, or would Cloud Run do? Then who looks after the servers, private networking, upgrades, scaling, and what to check first when something fails.</dd></div>
+        <div><dt>FinOps</dt><dd>Keeping cloud costs under control. Labels from day one, billing data in BigQuery, budgets, removing waste, discounts for a one or three year commitment, and a monthly checklist.</dd></div>
+        <div><dt>Data engineering</dt><dd>Batch or streaming, where files land in Cloud Storage, BigQuery table design, data quality, and what to do about duplicate or late data.</dd></div>
+        <div><dt>Terraform</dt><dd>How to organise the files, where to keep Terraform’s record of what it created, roles with few permissions, secrets, tests, and pipelines that sign in without key files.</dd></div>
       </dl>
     </div>
   </section>
@@ -253,7 +262,8 @@
     <div class="wrap install">
       <div>
         <h2 id="install-h">Install it in your project</h2>
-        <p class="intro">You need <a href="https://git-scm.com/">Git</a> and <a href="https://bun.sh/">Bun</a> 1.4.4 or newer. To deploy, also the <a href="https://cloud.google.com/sdk/docs/install">gcloud CLI</a> and <a href="https://developer.hashicorp.com/terraform/install">Terraform</a>.</p>
+        <p class="intro">You need <a href="https://git-scm.com/">Git</a> and <a href="https://bun.sh/">Bun</a> 1.4.4 or newer. </p>
+        <p class="intro">To deploy, you also need a Google Cloud project with billing turned on, the <a href="https://cloud.google.com/sdk/docs/install">gcloud CLI</a> and <a href="https://developer.hashicorp.com/terraform/install">Terraform</a>. Sign in twice, because Terraform uses the second one: <code>gcloud auth login</code>, then <code>gcloud auth application-default login</code>.</p>
         <fieldset>
           <legend>Which editor do you use?</legend>
           <label><input type="radio" name="editor" value="antigravity" checked> Google Antigravity</label>
@@ -268,7 +278,7 @@
         <li><h3>Get it and build it</h3><div class="cmd"><pre><code>git clone https://github.com/duksh/gcp-aidlc.git
 cd gcp-aidlc
 bun run build</code></pre><button type="button" class="copy" hidden>Copy</button></div></li>
-        <li><h3>Add it to your project</h3><p>Replace <code>~/my-project</code> with your project’s folder. Your own files are kept.</p>
+        <li><h3>Add it to your project</h3><p>Replace <code>~/my-project</code> with your project’s folder. It must be a Git repository: if it isn’t, run <code>git init</code> in it first. Your own files are kept.</p>
             <div class="for" data-for="antigravity"><p class="for-name">Google Antigravity</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for antigravity</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
             <div class="for" data-for="claude"><p class="for-name">Claude Code</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for claude</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
             <div class="for" data-for="codex"><p class="for-name">Codex</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for codex</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
@@ -276,7 +286,7 @@ bun run build</code></pre><button type="button" class="copy" hidden>Copy</button
             <div class="for" data-for="cursor"><p class="for-name">Cursor</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for cursor</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
             <div class="for" data-for="opencode"><p class="for-name">opencode</p><div class="cmd"><pre><code>bun run install-into ~/my-project --for opencode</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
         </li>
-        <li><h3>Start small</h3><p>Open your project in your editor and type:</p>
+        <li><h3>Start small</h3><p>Open your project in your editor. <strong>Say yes when it asks to trust the folder or its hooks</strong>, because approvals don’t work without this. <a href="https://github.com/duksh/gcp-aidlc/blob/main/docs/editors.md">See the exact step for your editor</a>. Then type:</p>
             <div class="for" data-for="antigravity"><p class="for-name">Google Antigravity</p><div class="cmd"><pre><code>/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
             <div class="for" data-for="claude"><p class="for-name">Claude Code</p><div class="cmd"><pre><code>/aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
             <div class="for" data-for="codex"><p class="for-name">Codex</p><div class="cmd"><pre><code>$aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform</code></pre><button type="button" class="copy" hidden>Copy</button></div></div>
@@ -289,6 +299,28 @@ bun run build</code></pre><button type="button" class="copy" hidden>Copy</button
     </div>
   </section>
 
+  <section id="worth" aria-labelledby="worth-h">
+    <div class="wrap worth">
+      <div>
+        <h2 id="worth-h">How do you decide? Ask who pays for it</h2>
+        <p class="intro">A plan tells you what will be built and what costs money while idle. It can’t tell you whether your customers will cover the bill.</p>
+        <p class="intro">Say you run a small app with 220 customers. Each pays $20 a month and costs you $3 to serve, before cloud. Your fixed costs are $3,000. Your AI offers two designs, A and B. Both work. Only one makes money.</p>
+        <p class="intro"><a href="https://duksh.github.io/ficecal/#/start?check=business&amp;fixed=3000&amp;price=20&amp;other=3&amp;cloud=2&amp;ai=0&amp;customers=220&amp;cur=USD&amp;lang=en">Open this example in FiceCal</a> and put in your own numbers. It is a free break-even calculator from the maker of this page. Nothing you type leaves your browser.</p>
+      </div>
+      <div class="table">
+        <table class="stack">
+          <caption class="small muted">Each month, with 220 customers</caption>
+          <thead><tr><th scope="col">Design</th><th scope="col">Cloud per customer</th><th scope="col">Break-even customers</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Design A</th><td data-label="Cloud per customer">$2</td><td data-label="Break-even customers">200</td><td data-label="Result">$300 profit</td></tr>
+            <tr><th scope="row">Design B</th><td data-label="Cloud per customer">$5</td><td data-label="Break-even customers">250</td><td data-label="Result">$360 loss</td></tr>
+          </tbody>
+        </table>
+        <p class="small muted sum">Break-even = fixed costs ÷ (price − cost per customer).<br>A: 3,000 ÷ (20 − 3 − 2). B: 3,000 ÷ (20 − 3 − 5).</p>
+      </div>
+    </div>
+  </section>
+
   <section aria-labelledby="aws-h">
     <div class="wrap">
       <h2 id="aws-h">Coming from AWS?</h2>
@@ -297,12 +329,12 @@ bun run build</code></pre><button type="button" class="copy" hidden>Copy</button
         <table id="aws" class="stack">
           <thead><tr><th scope="col">Job</th><th scope="col">AWS</th><th scope="col">Google Cloud</th></tr></thead>
           <tbody>
-          <tr><th scope="row">Run a container</th><td data-cloud="AWS">ECS on Fargate, App Runner</td><td data-cloud="Google Cloud">Cloud Run</td></tr>
-          <tr><th scope="row">Kubernetes</th><td data-cloud="AWS">EKS</td><td data-cloud="Google Cloud">GKE</td></tr>
-          <tr><th scope="row">Object storage</th><td data-cloud="AWS">S3</td><td data-cloud="Google Cloud">Cloud Storage</td></tr>
-          <tr><th scope="row">Data warehouse</th><td data-cloud="AWS">Redshift, Athena</td><td data-cloud="Google Cloud">BigQuery</td></tr>
-          <tr><th scope="row">Publish and subscribe</th><td data-cloud="AWS">SNS with SQS</td><td data-cloud="Google Cloud">Pub/Sub</td></tr>
-          <tr><th scope="row">Infrastructure as code</th><td data-cloud="AWS">CDK, CloudFormation</td><td data-cloud="Google Cloud">Terraform</td></tr>
+          <tr><th scope="row">Run a container</th><td data-label="AWS">ECS on Fargate, App Runner</td><td data-label="Google Cloud">Cloud Run</td></tr>
+          <tr><th scope="row">Kubernetes</th><td data-label="AWS">EKS</td><td data-label="Google Cloud">GKE</td></tr>
+          <tr><th scope="row">Object storage</th><td data-label="AWS">S3</td><td data-label="Google Cloud">Cloud Storage</td></tr>
+          <tr><th scope="row">Data warehouse</th><td data-label="AWS">Redshift, Athena</td><td data-label="Google Cloud">BigQuery</td></tr>
+          <tr><th scope="row">Publish and subscribe</th><td data-label="AWS">SNS with SQS</td><td data-label="Google Cloud">Pub/Sub</td></tr>
+          <tr><th scope="row">Infrastructure as code</th><td data-label="AWS">CDK, CloudFormation</td><td data-label="Google Cloud">Terraform</td></tr>
           </tbody>
         </table>
       </div>
@@ -313,10 +345,10 @@ bun run build</code></pre><button type="button" class="copy" hidden>Copy</button
     <div class="wrap">
       <h2 id="faq-h">Fair questions</h2>
       <div class="answers">
-        <details open><summary>Can it spend my money without asking?</summary><p>It is told to show you the Terraform plan and ask before it creates anything. That is an instruction to an AI, not a lock, and AI makes mistakes. Use a test project, sign in with an account that has few permissions, and set a <a href="https://cloud.google.com/billing/docs/how-to/budgets">budget alert</a>. An alert emails you. It does not stop the spending.</p></details>
-        <details><summary>Is it really free?</summary><p>Yes, under the MIT-0 licence: use it, change it, sell what you build. You still pay for your AI assistant and for the Google Cloud resources you create.</p></details>
-        <details><summary>Is it ready for serious work?</summary><p>It is new. Installing it is tested automatically for every editor on this page, but it has not yet been proven on a long list of real projects. Try it on something small first.</p></details>
-        <details><summary>How is it different from the original AI-DLC?</summary><p>The <a href="https://github.com/awslabs/aidlc-workflows">original</a> assumes you build on AWS. This edition keeps its engine and changes the cloud: Google Cloud guides, Terraform, sign-in checks before a deployment, and a question before resources are created.</p></details>
+        <details open><summary>Can it spend my money without asking?</summary><p>When it uses Terraform, it is told to show you the plan and ask before it creates anything. Other deploy commands, and pipelines you set up, may not ask, so read each command before you allow it. These are instructions to an AI, not a lock. Use a test project, sign in with an account that has few permissions, and set a <a href="https://cloud.google.com/billing/docs/how-to/budgets">budget alert</a>. An alert emails you. It does not stop the spending.</p></details>
+        <details><summary>Is it really free?</summary><p>Yes, under the MIT-0 licence: use it, change it, sell what you build. You may still pay for your AI assistant, and you pay for the Google Cloud resources you create.</p></details>
+        <details><summary>Is it ready for serious work?</summary><p>It is new. Tests check that it installs for every editor on this page. They can’t check that its advice is right for your project, and we have no finished projects to show you yet. Try it on something small first.</p></details>
+        <details><summary>How is it different from the original AI-DLC?</summary><p>The <a href="https://github.com/awslabs/aidlc-workflows">original</a> assumes you build on AWS. This edition keeps its engine and changes the cloud: Google Cloud guides, Terraform, and sign-in checks for Google Cloud. It also asks before Terraform creates resources, where the original asks afterwards.</p></details>
         <details><summary>Do Google or Amazon support this?</summary><p>No. It is an independent project, not endorsed by either company.</p></details>
       </div>
     </div>
@@ -336,7 +368,9 @@ bun run build</code></pre><button type="button" class="copy" hidden>Copy</button
     <p>Not made, sponsored or endorsed by Google or Amazon. Google Cloud and AWS are trademarks of their owners.</p>
   </div>
 </footer>
+<p class="said" role="status"></p>
 <script>
+  const said = document.querySelector(".said");
   for (const button of document.querySelectorAll(".copy")) {
     if (!navigator.clipboard) break;
     button.hidden = false;
@@ -347,7 +381,8 @@ bun run build</code></pre><button type="button" class="copy" hidden>Copy</button
       } catch {
         button.textContent = "Not copied";
       }
-      setTimeout(() => (button.textContent = "Copy"), 2000);
+      said.textContent = `${button.textContent}: ${button.closest("li").querySelector("h3").textContent}`;
+      setTimeout(() => (button.textContent = "Copy", said.textContent = ""), 2000);
     });
   }
 </script>
