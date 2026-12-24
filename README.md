@@ -47,7 +47,8 @@ cd ~/my-project
 bun .claude/tools/aidlc.ts doctor
 ```
 
-`0 problems` is what you want. A warning that the hooks have not run yet is normal before your first chat.
+`0 problems` is what you want. A few warnings are normal at this point: AI-DLC has not run yet, and its new
+files are not in Git. Commit them so your team gets the same setup.
 
 ## Your first run
 
@@ -57,8 +58,8 @@ Start small. Open Claude Code in your project with `claude`, then type:
 /aidlc infra Create a Cloud Storage bucket for monthly reports, with Terraform
 ```
 
-`infra` is a short path meant for infrastructure work. Along the way you will be asked questions,
-shown a design with its reasons, and asked to approve the Terraform plan before anything is created.
+`infra` runs 15 of the 33 steps, the ones that matter for infrastructure. Along the way you answer
+questions, read a design with its reasons, and see the Terraform plan before anything is created.
 
 | You want to | Type |
 | --- | --- |
@@ -81,7 +82,8 @@ shown a design with its reasons, and asked to approve the Terraform plan before 
 | Guides | Google Cloud Well-Architected Framework, Terraform, FinOps, GKE, data engineering, security, observability, delivery |
 | Before deploying | Checks your `gcloud` account, project and Terraform credentials |
 | Optional MCP servers | Google's `gcloud` and observability servers |
-| Engine, steps, approvals | Unchanged |
+| Before creating resources | Shows the Terraform plan and asks. The original asks after creating them |
+| Engine and other approvals | Unchanged |
 
 Coming from AWS, or learning both? See [AWS to Google Cloud](docs/aws-to-gcp.md).
 

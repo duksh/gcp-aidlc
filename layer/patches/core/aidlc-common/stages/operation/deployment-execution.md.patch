@@ -1,5 +1,5 @@
 diff --git a/core/aidlc-common/stages/operation/deployment-execution.md b/core/aidlc-common/stages/operation/deployment-execution.md
-index 7b69307..f8509b4 100644
+index 7b69307..b37ec5f 100644
 --- a/core/aidlc-common/stages/operation/deployment-execution.md
 +++ b/core/aidlc-common/stages/operation/deployment-execution.md
 @@ -66,30 +66,76 @@ Never invent an environment inventory or deployment path.
@@ -99,3 +99,13 @@ index 7b69307..f8509b4 100644
  
  The same failure later in this stage (a token that expires mid-deploy) is
  handled the same way: stop, ask with the fix, check again, then carry on.
+@@ -104,7 +150,8 @@ Follow stage-protocol.md question flow.
+ 
+ ### Step 3: Execute Deployment
+ 
+-Push artifacts through the pipeline. Run smoke tests. Validate health checks. Execute database migrations if needed.
++When you run Terraform from this shell, show the plan and ask before applying it, as Step 3 of
++`{{HARNESS_DIR}}/aidlc-common/stages/operation/environment-provisioning.md` describes. Push artifacts through the pipeline. Run smoke tests. Validate health checks. Execute database migrations if needed.
+ 
+ ### Step 4: Generate Artifacts
+ 

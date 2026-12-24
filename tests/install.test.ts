@@ -95,3 +95,16 @@ test("a missing project folder is explained", () => {
   expect(result.exitCode).toBe(1);
   expect(result.stderr.toString()).toContain("is not a folder");
 });
+
+test("provisioning shows the Terraform plan and asks before it creates anything", () => {
+  const path = project("ask-first");
+  installInto(path);
+  const step = readFileSync(join(path, ".claude/aidlc-common/stages/operation/environment-provisioning.md"), "utf-8");
+  const plan = step.indexOf("terraform plan -out=");
+  const ask = step.indexOf("apply this plan, or stop");
+  const apply = step.indexOf("run `terraform apply <file>`");
+  expect(plan).toBeGreaterThan(-1);
+  expect(ask).toBeGreaterThan(plan);
+  expect(apply).toBeGreaterThan(ask);
+  expect(step).not.toContain("{{");
+}, MINUTES);

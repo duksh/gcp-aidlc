@@ -1,5 +1,5 @@
 diff --git a/core/aidlc-common/stages/operation/environment-provisioning.md b/core/aidlc-common/stages/operation/environment-provisioning.md
-index d639df7..737ada4 100644
+index d639df7..9adc082 100644
 --- a/core/aidlc-common/stages/operation/environment-provisioning.md
 +++ b/core/aidlc-common/stages/operation/environment-provisioning.md
 @@ -2,7 +2,7 @@
@@ -11,7 +11,7 @@ index d639df7..737ada4 100644
  lead_agent: aidlc-gcp-platform-agent
  support_agents:
    - aidlc-devsecops-agent
-@@ -45,20 +45,20 @@ outputs: environment-inventory.md, validation-report.md, environment-provisionin
+@@ -45,20 +45,36 @@ outputs: environment-inventory.md, validation-report.md, environment-provisionin
  ### Step 2: Generate Clarifying Questions
  
  Create questions file covering:
@@ -29,7 +29,23 @@ index d639df7..737ada4 100644
  ### Step 3: Provision and Validate
  
 -Provision target AWS environments using the IaC that Code Generation wrote under Plan Approval and Build and Test checked. This stage applies that IaC; it does not author it. When a change the provisioning needs is missing from that IaC, stop and name the gap rather than writing it here. Validate infrastructure configuration.
-+Provision target Google Cloud environments using the IaC that Code Generation wrote under Plan Approval and Build and Test checked. This stage applies that IaC; it does not author it. When a change the provisioning needs is missing from that IaC, stop and name the gap rather than writing it here. Validate infrastructure configuration.
++Provision target Google Cloud environments using the IaC that Code Generation wrote under Plan Approval and Build and Test checked. This stage applies that IaC; it does not author it. When a change the provisioning needs is missing from that IaC, stop and name the gap rather than writing it here.
++
++Creating cloud resources costs money, and replacing one can destroy its data. For each environment:
++
++1. Run the identity, project and region check that Step 2 of
++   `{{HARNESS_DIR}}/aidlc-common/stages/operation/deployment-execution.md` describes, with its rules for
++   what may be written down. When this IaC creates the project itself, skip the check that the project exists.
++2. Run `terraform plan -out=<file>` with the file outside version control, because a plan can hold secrets.
++3. Before applying, show the person the environment, how many resources the plan adds, changes, replaces and
++   destroys, the name of each one it replaces or destroys, and which resources cost money while idle. Then ask
++   one question through the stage-protocol.md question flow: apply this plan, or stop. Ask it even when Plan
++   Approval was given: that approved the code, not this change to this environment.
++4. After a yes, run `terraform apply <file>` with that same file, so what they saw is what runs. If anything
++   changes, or Terraform says the plan is stale, make a new plan and ask again. Never use `-auto-approve`.
++5. Delete the plan file.
++
++When the pipeline applies the IaC instead, use its approval step and do not apply from this shell. Validate infrastructure configuration.
  
  ### Step 4: Generate Artifacts
  
